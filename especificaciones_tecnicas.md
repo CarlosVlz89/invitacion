@@ -350,10 +350,10 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 ```
 .
 ├── .env.example                      # Plantilla de variables VITE_FIREBASE_* y VITE_SHEETS_WEBHOOK_URL (sin secretos)
+├── firebase.json                     # Configuración mínima para despliegue de firestore.rules
 ├── firestore.rules                   # Reglas de seguridad Cloud Firestore para colección `invitados`
 ├── scripts/
-│   └── apps-script/
-│       └── sheetsSync.js             # Código Apps Script para Google Sheets (Fase 3B)
+│   └── sheetsSync.js                 # Google Apps Script V8: sync bidireccional Sheets <-> Firestore, doPost y Resend (Fase 3B)
 ├── src/
 │   ├── assets/
 │   │   ├── audio/
@@ -424,8 +424,10 @@ A continuación se documenta el estado de las mejoras de alto impacto editorial 
 4. **"La Canción que No Puede Faltar" (`cancionSugerida`) y Correo Opcional (`correo`) [Implementado — Fase 3A]:**
    * Integrados en `RsvpSection.tsx`, validados con Zod (`<= 140` y `<= 120` caracteres), precargados al editar y persistidos en Firestore dentro de los 7 campos permitidos por `firestore.rules`.
 
-5. **Sincronización Bidireccional Google Sheets ⇄ Firestore (`sheetsSync.js` + `VITE_SHEETS_WEBHOOK_URL`) [Siguiente — Fase 3B]:**
-   * El cliente web ya dispara el POST no bloqueante a `VITE_SHEETS_WEBHOOK_URL` al confirmar; en Fase 3B se conecta el script de Google Apps Script (`doPost(e)` + menú de sincronización hacia Firestore).
+5. **Sincronización Bidireccional Google Sheets ⇄ Firestore y Correos Opcionales con Resend (`scripts/sheetsSync.js` + `rsvpService.ts`) [Implementado — Fase 3B]:**
+   * **Apps Script V8 sin librerías externas (`scripts/sheetsSync.js`):** Autenticación OAuth2 JWT RS256 vía `Utilities.computeRsaSha256Signature` + caché 50 min, credenciales exclusivamente en `Script Properties` (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, y opcionales `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NOTIFY_COUPLES_EMAIL`).
+   * **Protección de Confirmaciones y Fórmulas:** `syncSheetToFirestore()` usa `updateMask.fieldPaths` limitado a metadatos administrativos en documentos existentes (nunca sobreescribe respuestas RSVP); `pullConfirmationsFromFirestore()` y `doPost(e)` actualizan solo `H` (si hay correo) y `K..P` con sombreado sutil (`#EBF3E8` / `#F5EAEA`), **protegiendo intacta la columna `J` (`enlacePersonal`)**.
+   * **Webhook CORS-Safe con Lectura Autoritativa:** `rsvpService.ts` envía `{ slug }` con `Content-Type: text/plain;charset=utf-8` (`mode: 'no-cors'`, `keepalive: true`) evitando preflight `OPTIONS`; `doPost(e)` valida el slug, lee el documento autoritativo directo desde Firestore bajo `LockService.getScriptLock()` y dispara opcionalmente correos HTML editoriales vía Resend respetando el aislamiento estricto Tier A vs Tier B.
 
 6. **Segunda Vida — Álbum Colaborativo del Evento [Futuro — Fase 4]:**
    * **Activación del Día del Evento:** Modo o ruta activable el día de la boda (**17 de Julio, 2027**) accesible desde el mismo enlace de invitación o códigos QR colocados en las mesas de recepción para subir fotos y videos espontáneos a un repositorio compartido privado de Montse & Gerardo.

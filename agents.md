@@ -144,8 +144,11 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
    * Prohibido versionar credenciales reales; configurar únicamente vía `.env.local` (ignorado en `.gitignore`) y GitHub Actions Secrets: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` y `VITE_SHEETS_WEBHOOK_URL` (opcional, Fase 3B).
 4. **UI Optimista en React 19 (`src/services/rsvpService.ts` y `RsvpSection.tsx`):**
    * Usa `useOptimistic` + `useTransition` para transicionar de inmediato al estado confirmado/declinado sin pantallas de carga bloqueantes y ejecuta *safe rollback* con Toast si falla Firestore.
-5. **Sincronización con Google Sheets (Fase 3B — Pendiente de Despliegue Apps Script):**
-   * `rsvpService.ts` ya dispara un POST no bloqueante a `VITE_SHEETS_WEBHOOK_URL` cuando la variable está configurada; el script `/scripts/apps-script/sheetsSync.js` completa el flujo bidireccional sobre el **Plan Spark de Firebase**.
+5. **Sincronización Bidireccional Google Sheets ⇄ Firestore y Correos Resend (`scripts/sheetsSync.js` — Fase 3B Implementada):**
+   * **Menú `"Boda M & G"` en Google Sheets (pestaña `Invitados`, 17 columnas `A..Q`):** `syncSheetToFirestore()` (empuje seguro con validación de slugs duplicados, paginación `pageToken` y `updateMask.fieldPaths` limitado exclusivamente a metadatos administrativos para jamás pisar confirmaciones ni respuestas RSVP; solo rellena `correo` si en Firestore está vacío), `pullConfirmationsFromFirestore()` y `testFirestoreConnection()`.
+   * **OAuth2 JWT RS256 Nativo:** Firma el JWT con `Utilities.computeRsaSha256Signature` sin librerías externas leyendo credenciales desde `PropertiesService.getScriptProperties()` (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`) con caché de 50 minutos en `CacheService`.
+   * **Webhook CORS-Safe (`rsvpService.ts` -> `doPost(e)`):** El frontend dispara un `POST` no bloqueante con `Content-Type: text/plain;charset=utf-8`, `mode: 'no-cors'`, `keepalive: true` enviando únicamente `{ slug }`. `doPost(e)` valida el slug, lee el documento autoritativo directo desde Firestore (nunca confía en campos no verificados del POST), usa `LockService.getScriptLock()` y actualiza `H` (solo si Firestore tiene correo) y `K..P` (con sombreado `#EBF3E8` / `#F5EAEA`), **sin tocar jamás la columna `J` (`enlacePersonal`)**.
+   * **Notificaciones Opcionales con Resend:** Si existen `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en Script Properties, envía confirmación HTML editorial al invitado (con aislamiento estricto Tier A vs Tier B: cero menciones a Viernes 16, Ceremonia Civil, Cocktail o Hotel Alma si `tier !== 'A'`) y aviso opcional a `NOTIFY_COUPLES_EMAIL`. Si no están configuradas, omite correos limpiamente sin error.
 
 ---
 
@@ -154,10 +157,10 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 ```
 .
 ├── .env.example             # Plantilla de variables VITE_FIREBASE_* y VITE_SHEETS_WEBHOOK_URL (sin secretos)
+├── firebase.json            # Configuración mínima para despliegue de firestore.rules
 ├── firestore.rules          # Reglas de seguridad Cloud Firestore para colección `invitados`
 ├── scripts/
-│   └── apps-script/
-│       └── sheetsSync.js    # Script de Apps Script vinculado a Google Sheets (Fase 3B)
+│   └── sheetsSync.js        # Google Apps Script V8: sync bidireccional Sheets <-> Firestore, webhook doPost y correos Resend (Fase 3B)
 ├── src/
 │   ├── assets/              # Tipografías locales, monograma SVG, audio y fotografías
 │   │   ├── audio/           # Pista ambiental provisional wedding-theme.mp3 (128 kbps, 44.1 kHz estéreo, 90s, 1.37 MiB, sin ID3)

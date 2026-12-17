@@ -332,26 +332,27 @@ export function buildOptimisticRsvpPreview(
   };
 }
 
-function dispatchOptionalSheetsWebhook(
-  slug: string,
-  payload: RsvpFirestoreUpdate,
-): void {
+function dispatchOptionalSheetsWebhook(rawSlug: string): void {
   const rawWebhookUrl = import.meta.env.VITE_SHEETS_WEBHOOK_URL;
   const webhookUrl =
     typeof rawWebhookUrl === 'string' ? rawWebhookUrl.trim() : '';
 
-  if (webhookUrl.length === 0 || typeof fetch !== 'function') {
+  const normalizedSlug = normalizeGuestSlug(rawSlug);
+  if (
+    webhookUrl.length === 0 ||
+    normalizedSlug.length === 0 ||
+    typeof fetch !== 'function'
+  ) {
     return;
   }
 
-  // Disparo no bloqueante preparado para sincronización Firestore -> Google Sheets (Fase 3B)
+  // Disparo CORS-safe (text/plain evita preflight OPTIONS en Google Apps Script).
+  // El webhook lee el documento autoritativo directo desde Firestore usando solo { slug }.
   void fetch(webhookUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      id_slug: slug,
-      ...payload,
-    }),
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ slug: normalizedSlug }),
     keepalive: true,
   }).catch(() => {
     // Nunca invalidar la confirmación ya guardada en Firestore si el webhook no responde
@@ -453,7 +454,7 @@ export async function submitRsvpResponse(
       fechaRespuesta: firestorePayload.fechaRespuesta,
     });
 
-    dispatchOptionalSheetsWebhook(guest.id_slug, firestorePayload);
+    dispatchOptionalSheetsWebhook(guest.id_slug);
     return result;
   }
 
@@ -462,7 +463,7 @@ export async function submitRsvpResponse(
       window.setTimeout(resolve, DEV_SIMULATED_DELAY_MS);
     });
     saveDevFallbackUpdate(guest.id_slug, firestorePayload);
-    dispatchOptionalSheetsWebhook(guest.id_slug, firestorePayload);
+    dispatchOptionalSheetsWebhook(guest.id_slug);
     return result;
   }
 
