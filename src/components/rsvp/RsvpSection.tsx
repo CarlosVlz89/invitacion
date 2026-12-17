@@ -30,6 +30,7 @@ import {
 } from '../../services/whatsappService';
 import { useToast } from '../common/ToastProvider';
 import { getEditorialAsset } from '../../config/editorialAssets';
+import { EVENT_DETAILS } from '../../config/eventDetails';
 import { EditorialSurface } from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -342,6 +343,12 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
               Confirmación de Asistencia
             </h2>
             <div aria-hidden="true" className="mt-4 w-px h-8 editorial-debossed-rule-y mx-auto" />
+            <p
+              data-testid="rsvp-deadline"
+              className="mt-4 text-xs uppercase tracking-[0.22em] text-mocha editorial-letterpress font-sans font-medium"
+            >
+              {EVENT_DETAILS.rsvp.deadlineNote}
+            </p>
           </div>
 
           {/* Rama 1: Invitado Genérico (URL sin ?guest=ID o ID no encontrado) */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
 import { getEditorialAsset } from '../../config/editorialAssets';
+import { EVENT_DETAILS } from '../../config/eventDetails';
 import { MonogramMG } from './MonogramMG';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -117,10 +118,17 @@ export const HeroSection: React.FC = () => {
             </p>
           </div>
 
-          {/* Dedicatoria Personalizada en Prosa Limpia (sin badges SaaS) */}
-          <div className="mt-5 md:mt-7 space-y-1.5 max-w-sm">
-            {isIdentifiedGuest ? (
-              <>
+          {/* Dedicatoria de Bienvenida Real y Saludo Personalizado (sin badges SaaS) */}
+          <div className="mt-5 md:mt-7 space-y-3.5 max-w-sm">
+            <p
+              data-testid="hero-welcome-quote"
+              className="font-display italic text-sm sm:text-base text-cream/95 md:text-mocha tracking-wide leading-relaxed"
+            >
+              “{EVENT_DETAILS.protocol.welcomeQuote}”
+            </p>
+
+            {isIdentifiedGuest && (
+              <div className="pt-2 border-t border-cream/25 md:border-divider/80 space-y-1">
                 <p className="font-sans text-xs sm:text-sm text-cream/90 md:text-mocha tracking-wide leading-relaxed">
                   Con especial cariño para{' '}
                   <strong className="font-medium text-cream md:text-espresso">
@@ -130,17 +138,13 @@ export const HeroSection: React.FC = () => {
                 <p className="text-[11px] uppercase tracking-[0.26em] text-cream/90 md:text-olive font-sans font-medium">
                   {pasesTexto}
                 </p>
-              </>
-            ) : (
-              <p className="font-sans text-xs sm:text-sm text-cream/90 md:text-mocha tracking-wide leading-relaxed">
-                Nos llena de alegría compartir este día tan esperado contigo.
-              </p>
+              </div>
             )}
           </div>
 
           {/* Invitación Sutil al Scroll */}
           <a
-            href="#cuenta-regresiva"
+            href="#bendicion"
             className="mt-8 md:mt-12 group inline-flex flex-col items-center gap-2.5 text-cream/90 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
           >
             <span className="text-[10px] uppercase tracking-[0.32em] font-sans font-medium">

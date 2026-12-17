@@ -1,21 +1,46 @@
 /**
  * CONFIGURACIÓN MAESTRA CENTRALIZADA DEL EVENTO — MONTSE & GERARDO (2027)
  *
- * Única fuente editable de recintos, horarios, itinerario, dress code,
- * hospedaje segmentado, mesa de regalos, datos bancarios y contacto.
- * Sustituir los valores marcados con // [POR CONFIRMAR] antes de la emisión final.
+ * Única fuente editable de protocolo familiar, recinto único, itinerario,
+ * doble código de vestimenta por Tier, política Solo Adultos, hospedaje
+ * segmentado, mesa de regalos, datos bancarios, fecha límite RSVP y WhatsApp.
  */
 
-export interface VenueDetail {
+export interface ProtocolPerson {
+  readonly name: string;
+  readonly memorialNote?: string;
+}
+
+export interface ParentGroup {
+  readonly label: string;
+  readonly members: readonly ProtocolPerson[];
+}
+
+export interface ProtocolDetails {
+  readonly blessingHeading: string;
+  readonly welcomeQuote: string;
+  readonly brideParents: ParentGroup;
+  readonly groomParents: ParentGroup;
+  readonly godparents: readonly ProtocolPerson[];
+}
+
+export interface VenueMoment {
   readonly id: string;
   readonly tag: string;
   readonly title: string;
   readonly dateLabel: string;
   readonly timeLabel: string;
-  readonly venueName: string;
+}
+
+export interface MainVenueConfig {
+  readonly name: string;
+  readonly cityState: string;
   readonly address: string;
   readonly mapsUrl: string;
-  readonly note?: string;
+  readonly moments: {
+    readonly tierACivil: VenueMoment;
+    readonly saturdayWedding: VenueMoment;
+  };
 }
 
 export interface ItineraryMilestone {
@@ -31,60 +56,66 @@ export interface DressCodeSwatch {
   readonly swatchClass: string;
 }
 
-export interface DressCodeInfo {
-  readonly badgeLabel: string;
-  readonly title: string;
-  readonly subtitle: string;
+export interface DressCodeProfile {
+  readonly id: string;
+  readonly eventTitle: string;
+  readonly attireLabel: string;
   readonly womenGuidance: string;
   readonly menGuidance: string;
-  readonly reservedColorNote: string;
+  readonly paletteLabel: string;
   readonly suggestedPalette: readonly DressCodeSwatch[];
+  readonly pinterestUrl: string;
+  readonly pinterestLabel: string;
+  readonly pinterestAriaLabel: string;
 }
 
-export interface HostHotelDetail {
+export interface DressCodeConfig {
+  readonly title: string;
+  readonly reservedColorNote: string;
+  readonly tierACivil: DressCodeProfile;
+  readonly religiousFormal: DressCodeProfile;
+}
+
+export interface AdultsOnlyPolicy {
+  readonly title: string;
+  readonly description: string;
+}
+
+export interface HotelRecommendation {
+  readonly id: string;
   readonly badgeLabel: string;
   readonly name: string;
-  readonly address: string;
-  readonly rateNote: string;
-  readonly groupCode: string;
-  readonly bookingUrl: string;
-  readonly stayNote: string;
-}
-
-export interface PartnerHotelDetail {
-  readonly id: string;
-  readonly name: string;
-  readonly areaAndDistance: string;
-  readonly rateNote: string;
-  readonly promoCode: string;
-  readonly bookingUrl: string;
+  readonly cityState: string;
+  readonly detailsNote: string;
 }
 
 export interface GiftRegistryItem {
   readonly id: string;
   readonly storeName: string;
   readonly subtitle: string;
-  readonly eventNumber?: string;
+  readonly eventNumber: string;
   readonly url: string;
 }
 
 export interface BankTransferDetails {
+  readonly introNote: string;
   readonly banco: string;
   readonly beneficiario: string;
-  readonly cuenta: string;
   readonly clabe: string;
-  readonly clabeFormatted: string;
-  readonly referenceNote: string;
+  readonly cuenta: string;
+}
+
+export interface RsvpConfig {
+  readonly deadlineDateLabel: string;
+  readonly deadlineNote: string;
 }
 
 export interface EventDetailsConfig {
   readonly coupleNames: string;
   readonly weddingYear: string;
-  readonly venues: {
-    readonly fridayCivil: VenueDetail;
-    readonly saturdayCeremony: VenueDetail;
-    readonly saturdayReception: VenueDetail;
-  };
+  readonly weddingTargetIso: string;
+  readonly protocol: ProtocolDetails;
+  readonly venue: MainVenueConfig;
   readonly itinerary: {
     readonly friday: {
       readonly heading: string;
@@ -97,233 +128,230 @@ export interface EventDetailsConfig {
       readonly items: readonly ItineraryMilestone[];
     };
   };
-  readonly dressCode: DressCodeInfo;
+  readonly dressCode: DressCodeConfig;
+  readonly adultsOnlyPolicy: AdultsOnlyPolicy;
   readonly lodging: {
-    readonly tierAHostHotel: HostHotelDetail;
-    readonly tierBPartnerHotels: readonly PartnerHotelDetail[];
+    readonly tierAHostHotel: HotelRecommendation;
+    readonly tierBPartnerHotel: HotelRecommendation;
   };
   readonly gifts: {
     readonly introNote: string;
+    readonly closingNote: string;
     readonly registries: readonly GiftRegistryItem[];
     readonly bankTransfer: BankTransferDetails;
   };
+  readonly rsvp: RsvpConfig;
   readonly whatsapp: {
     readonly contactPhone: string;
+    readonly displayPhone: string;
   };
 }
 
 export const EVENT_DETAILS: EventDetailsConfig = {
   coupleNames: 'Montse & Gerardo',
   weddingYear: '2027',
-  venues: {
-    // [POR CONFIRMAR] Datos de Ceremonia Civil y Brindis (Exclusivo Tier A)
-    fridayCivil: {
-      id: 'civil-viernes',
-      tag: 'Viernes · Evento Íntimo',
-      title: 'Ceremonia Civil y Brindis',
-      dateLabel: 'Viernes 16 de Julio, 2027',
-      timeLabel: '18:00 hrs',
-      venueName: 'Terraza del Jardín Privado, Hotel Sede', // [POR CONFIRMAR]
-      address: 'Av. Paseo de la Reforma 1200, Col. Lomas de Chapultepec, CDMX', // [POR CONFIRMAR]
-      mapsUrl: 'https://maps.google.com/?q=Paseo+de+la+Reforma+CDMX', // [POR CONFIRMAR]
-      note: 'Recepción íntima y brindis de bienvenida al atardecer.',
+  weddingTargetIso: '2027-07-17T14:00:00',
+  protocol: {
+    blessingHeading:
+      'Con la bendición de Dios y el amor eterno de nuestros padres',
+    welcomeQuote:
+      'Entre tantos caminos, la vida nos permitió encontrarnos. Hoy elegimos caminar juntos para siempre.',
+    brideParents: {
+      label: 'Padres de la Novia',
+      members: [
+        { name: 'Erika Berenice Limas Camacho' },
+        { name: 'Juan Ignacio Alvarado Barajas' },
+      ],
     },
-    // [POR CONFIRMAR] Datos de Ceremonia Religiosa (Universal — Sábado 17)
-    saturdayCeremony: {
-      id: 'ceremonia-sabado',
-      tag: 'Ceremonia Religiosa',
-      title: 'Misa de Bodas',
-      dateLabel: 'Sábado 17 de Julio, 2027',
-      timeLabel: '16:30 hrs', // [POR CONFIRMAR]
-      venueName: 'Parroquia de Nuestra Señora del Pilar', // [POR CONFIRMAR]
-      address: 'Calle de la Paz 45, Col. San Ángel, Ciudad de México', // [POR CONFIRMAR]
-      mapsUrl: 'https://maps.google.com/?q=San+Angel+Ciudad+de+Mexico', // [POR CONFIRMAR]
-      note: 'Agradecemos llegar 20 minutos antes para el inicio puntual de la ceremonia.',
+    groomParents: {
+      label: 'Padres del Novio',
+      members: [
+        { name: 'María Carolina Vélez Martínez' },
+        {
+          name: 'Gerardo Ramón Martínez Díaz †',
+          memorialNote: 'Siempre presente en nuestros corazones.',
+        },
+      ],
     },
-    // [POR CONFIRMAR] Datos de Recepción (Universal — Sábado 17)
-    saturdayReception: {
-      id: 'recepcion-sabado',
-      tag: 'Recepción y Banquete',
-      title: 'Celebración',
-      dateLabel: 'Sábado 17 de Julio, 2027',
-      timeLabel: '18:30 hrs', // [POR CONFIRMAR]
-      venueName: 'Hacienda de los Morales · Jardín Principal', // [POR CONFIRMAR]
-      address: 'Juan Vázquez de Mella 525, Polanco, Ciudad de México', // [POR CONFIRMAR]
-      mapsUrl: 'https://maps.google.com/?q=Hacienda+de+los+Morales+CDMX', // [POR CONFIRMAR]
-      note: 'Cóctel de bienvenida seguido de cena, primer baile y celebración.',
+    godparents: [],
+  },
+  venue: {
+    name: 'Jardín Alma',
+    cityState: 'Jiutepec, Morelos',
+    address: 'Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.',
+    mapsUrl:
+      'https://maps.google.com/maps?q=Jardin%20Alma&place_id=ChIJRY-hBgDfzYUR0no8n6ZH5EQ',
+    moments: {
+      tierACivil: {
+        id: 'civil-viernes',
+        tag: 'Viernes · Evento Íntimo',
+        title: 'Ceremonia Civil',
+        dateLabel: 'Viernes 16 de Julio',
+        timeLabel: '18:00 hrs',
+      },
+      saturdayWedding: {
+        id: 'boda-sabado',
+        tag: 'Sábado · Celebración Principal',
+        title: 'Ceremonia Religiosa y Recepción',
+        dateLabel: 'Sábado 17 de Julio',
+        timeLabel: '13:30 hrs',
+      },
     },
   },
   itinerary: {
-    // [POR CONFIRMAR] Itinerario Viernes 16 (Exclusivo Tier A)
+    // Exclusivo Tier A (Viernes 16 de Julio, 2027)
     friday: {
-      heading: 'Viernes de Bienvenida',
+      heading: 'Boda Civil',
       dateLabel: 'Viernes 16 de Julio, 2027',
       items: [
         {
           id: 'fri-1',
           time: '18:00',
-          title: 'Recepción en Terraza',
-          description:
-            'Llegada de familia cercana y copa de bienvenida al atardecer.',
-          locationHint: 'Terraza del Jardín Privado', // [POR CONFIRMAR]
-        },
-        {
-          id: 'fri-2',
-          time: '18:30',
           title: 'Ceremonia Civil',
-          description:
-            'Firma de acta civil y lectura de votos íntimos junto a nuestros seres queridos.',
-        },
-        {
-          id: 'fri-3',
-          time: '19:30',
-          title: 'Brindis y Cena de Bienvenida',
-          description:
-            'Mesa compartida, música acústica y celebración previa al gran día.',
+          description: 'Ceremonia civil y brindis íntimo en Jardín Alma.',
+          locationHint: 'Jardín Alma',
         },
       ],
     },
-    // [POR CONFIRMAR] Itinerario Sábado 17 (Universal)
+    // Universal (Sábado 17 de Julio, 2027)
     saturday: {
       heading: 'Día de la Boda',
       dateLabel: 'Sábado 17 de Julio, 2027',
       items: [
         {
           id: 'sat-1',
-          time: '16:30',
-          title: 'Ceremonia Religiosa',
-          description:
-            'Celebración eucarística y bendición de nuestra unión.',
-          locationHint: 'Parroquia de Nuestra Señora del Pilar', // [POR CONFIRMAR]
+          time: '13:30',
+          title: 'Cita de Invitados',
+          description: 'Bienvenida en Jardín Alma.',
+          locationHint: 'Jardín Alma',
         },
         {
           id: 'sat-2',
-          time: '18:30',
-          title: 'Cóctel de Bienvenida',
-          description:
-            'Música en vivo, canapés artesanales y coctelería de autor en el jardín.',
-          locationHint: 'Jardín Principal', // [POR CONFIRMAR]
+          time: '14:00',
+          title: 'Ceremonia Religiosa',
+          description: '14:00 a 15:00 hrs · Bendición de nuestra unión.',
         },
         {
           id: 'sat-3',
-          time: '20:00',
-          title: 'Banquete Editorial',
-          description:
-            'Cena de tres tiempos y brindis con nuestras familias y amigos.',
+          time: '15:00',
+          title: 'Cóctel de Bienvenida',
+          description: '15:00 a 16:00 hrs · Aperitivos y brindis en el jardín.',
         },
         {
           id: 'sat-4',
-          time: '21:45',
-          title: 'Primer Baile',
+          time: '16:00',
+          title: 'Banquete',
           description:
-            'Un instante especial en la pista antes de abrir la celebración.',
+            '16:00 a 17:00 hrs · Comida y celebración con nuestras familias y amigos.',
         },
         {
           id: 'sat-5',
-          time: '22:15',
-          title: 'Celebración',
-          description:
-            'Música, baile y brindis para celebrar hasta el amanecer.',
+          time: '17:00',
+          title: 'Inicio de la Fiesta',
+          description: 'Música, baile y celebración.',
         },
       ],
     },
   },
   dressCode: {
-    badgeLabel: 'Etiqueta Formal', // [POR CONFIRMAR]
     title: 'Código de Vestimenta',
-    subtitle: 'Elegancia atemporal de noche', // [POR CONFIRMAR]
-    womenGuidance:
-      'Vestido largo de noche en telas fluidas o estructuradas. Sugerimos tacón cómodo o bloque para las áreas de jardín.', // [POR CONFIRMAR]
-    menGuidance:
-      'Traje formal oscuro o smoking clásico con corbata o moño de seda.', // [POR CONFIRMAR]
     reservedColorNote:
-      'Con mucho cariño les pedimos reservar los tonos blanco, marfil y champagne exclusivamente para la novia.',
-    suggestedPalette: [
-      { name: 'Borgoña', swatchClass: 'bg-burgundy' },
-      { name: 'Olivo', swatchClass: 'bg-olive' },
-      { name: 'Salvia', swatchClass: 'bg-sage' },
-      { name: 'Champagne', swatchClass: 'bg-cream-deep' },
-      { name: 'Espresso', swatchClass: 'bg-espresso' },
-    ],
+      'Con mucho cariño les pedimos reservar los tonos blanco y marfil exclusivamente para la novia.',
+    tierACivil: {
+      id: 'civil-cocktail',
+      eventTitle: 'Boda Civil',
+      attireLabel: 'Cocktail',
+      womenGuidance: 'Vestido corto',
+      menGuidance: 'Traje',
+      paletteLabel: 'Tonos neutros y cálidos',
+      suggestedPalette: [
+        { name: 'Arena', swatchClass: 'bg-swatch-arena' },
+        { name: 'Camel', swatchClass: 'bg-swatch-camel' },
+        { name: 'Terracota Suave', swatchClass: 'bg-swatch-terracota' },
+        { name: 'Taupe', swatchClass: 'bg-swatch-taupe' },
+        { name: 'Espresso', swatchClass: 'bg-swatch-espresso-warm' },
+      ],
+      pinterestUrl: 'https://pin.it/acHfyfRiT',
+      pinterestLabel: 'Ver ideas',
+      pinterestAriaLabel: 'Ver ideas de vestimenta Cocktail para Boda Civil',
+    },
+    religiousFormal: {
+      id: 'religiosa-formal',
+      eventTitle: 'Boda Religiosa',
+      attireLabel: 'Formal',
+      womenGuidance: 'Vestido largo',
+      menGuidance: 'Traje',
+      paletteLabel: 'Tonos pastel',
+      suggestedPalette: [
+        { name: 'Rosa Empolvado', swatchClass: 'bg-swatch-rosa' },
+        { name: 'Lavanda', swatchClass: 'bg-swatch-lavanda' },
+        { name: 'Azul Polvo', swatchClass: 'bg-swatch-azul' },
+        { name: 'Salvia Pastel', swatchClass: 'bg-swatch-salvia' },
+        { name: 'Durazno', swatchClass: 'bg-swatch-durazno' },
+      ],
+      pinterestUrl: 'https://pin.it/3UI6ASAqb',
+      pinterestLabel: 'Ver ideas',
+      pinterestAriaLabel: 'Ver ideas de vestimenta Formal para Boda Religiosa',
+    },
+  },
+  adultsOnlyPolicy: {
+    title: 'Solo Adultos',
+    description:
+      'Deseamos que todos puedan disfrutar plenamente de este día tan especial, por lo que hemos decidido que nuestra celebración sea exclusivamente para adultos. Agradecemos su comprensión.',
   },
   lodging: {
-    // [POR CONFIRMAR] Hotel Sede (Exclusivo Tier A)
     tierAHostHotel: {
-      badgeLabel: 'Hotel Sede · Bloqueo Especial',
-      name: 'Hotel Boutique Casa Reforma', // [POR CONFIRMAR]
-      address: 'Av. Paseo de la Reforma 1200, Lomas de Chapultepec, CDMX', // [POR CONFIRMAR]
-      rateNote:
-        'Tarifa preferencial de fin de semana garantizada reservando antes del 15 de Mayo de 2027.', // [POR CONFIRMAR]
-      groupCode: 'MG2027SEDE', // [POR CONFIRMAR]
-      bookingUrl: 'https://www.booking.com/?group=MG2027SEDE', // [POR CONFIRMAR]
-      stayNote:
-        'Escanea el código QR o utiliza el enlace directo para aplicar automáticamente la tarifa de grupo.',
+      id: 'hotel-alma-boutique',
+      badgeLabel: 'Hotel Sede',
+      name: 'Hotel Alma Boutique',
+      cityState: 'Jiutepec, Morelos',
+      detailsNote:
+        'Los detalles de tarifa preferencial y reservación se compartirán próximamente.',
     },
-    // [POR CONFIRMAR] Hoteles Alternos con Convenio (Exclusivo Tier B)
-    tierBPartnerHotels: [
-      {
-        id: 'partner-1',
-        name: 'Hotel Presidente Polanco', // [POR CONFIRMAR]
-        areaAndDistance: 'Polanco · A 6 min de la recepción', // [POR CONFIRMAR]
-        rateNote: '18% de descuento en tarifa flexible con desayuno incluido.', // [POR CONFIRMAR]
-        promoCode: 'BODAMG27', // [POR CONFIRMAR]
-        bookingUrl: 'https://www.booking.com/?promo=BODAMG27', // [POR CONFIRMAR]
-      },
-      {
-        id: 'partner-2',
-        name: 'JW Suites Campos Elíseos', // [POR CONFIRMAR]
-        areaAndDistance: 'Campos Elíseos · A 8 min de la recepción', // [POR CONFIRMAR]
-        rateNote: 'Tarifa preferencial de convenio para invitados de la boda.', // [POR CONFIRMAR]
-        promoCode: 'MONTSEYGERARDO', // [POR CONFIRMAR]
-        bookingUrl: 'https://www.booking.com/?promo=MONTSEYGERARDO', // [POR CONFIRMAR]
-      },
-      {
-        id: 'partner-3',
-        name: 'Camino Real Jardines', // [POR CONFIRMAR]
-        areaAndDistance: 'Anzures · A 10 min de la recepción', // [POR CONFIRMAR]
-        rateNote: 'Convenio especial en habitaciones Deluxe y Junior Suite.', // [POR CONFIRMAR]
-        promoCode: 'MGJULIO27', // [POR CONFIRMAR]
-        bookingUrl: 'https://www.booking.com/?promo=MGJULIO27', // [POR CONFIRMAR]
-      },
-    ],
+    tierBPartnerHotel: {
+      id: 'hosteria-las-quintas',
+      badgeLabel: 'Hotel con Convenio',
+      name: 'Hostería Las Quintas Cuernavaca',
+      cityState: 'Cuernavaca, Morelos',
+      detailsNote:
+        'Los detalles de convenio y reservación se compartirán próximamente.',
+    },
   },
   gifts: {
     introNote:
-      'Su presencia es nuestro mejor regalo. Si desean acompañarnos con un detalle para nuestro nuevo hogar, hemos preparado estas opciones:',
+      'El mejor regalo es contar con su presencia en este día tan especial. Si desean tener un detalle con nosotros, les agradecemos de corazón que formen parte del comienzo de nuestra nueva vida juntos.',
+    closingNote: 'Gracias por ser parte de nuestra historia.',
     registries: [
       {
         id: 'liverpool',
         storeName: 'Liverpool',
-        subtitle: 'Mesa de Regalos Digital',
-        eventNumber: 'Evento #51202701', // [POR CONFIRMAR]
-        url: 'https://mesaderegalos.liverpool.com.mx/', // [POR CONFIRMAR]
+        subtitle: 'Mesa de Regalos',
+        eventNumber: '60094549',
+        url: 'https://mesaderegalos.liverpool.com.mx/milistaderegalos/60094549',
       },
       {
         id: 'palacio',
         storeName: 'El Palacio de Hierro',
-        subtitle: 'Celebra con Nosotros',
-        eventNumber: 'Evento #88202717', // [POR CONFIRMAR]
-        url: 'https://www.elpalaciodehierro.com/celebra', // [POR CONFIRMAR]
-      },
-      {
-        id: 'amazon',
-        storeName: 'Amazon',
-        subtitle: 'Lista de Bodas Seleccionada',
-        eventNumber: 'Lista M & G 2027', // [POR CONFIRMAR]
-        url: 'https://www.amazon.com.mx/wedding', // [POR CONFIRMAR]
+        subtitle: 'Mesa de Regalos',
+        eventNumber: '5005848',
+        url: 'https://www.elpalaciodehierro.com/listaregalos#/event/5005848',
       },
     ],
-    // [POR CONFIRMAR] Datos Bancarios para Lluvia de Sobres
     bankTransfer: {
-      banco: 'BBVA México', // [POR CONFIRMAR]
-      beneficiario: 'Montserrat & Gerardo', // [POR CONFIRMAR]
-      cuenta: '0123 4567 89', // [POR CONFIRMAR]
-      clabe: '012180001234567890', // [POR CONFIRMAR] — 18 dígitos
-      clabeFormatted: '012 180 0012 3456 7890', // [POR CONFIRMAR]
-      referenceNote: 'Concepto sugerido: Regalo de boda + tu nombre.',
+      introNote:
+        'Si prefieren obsequiarnos un detalle monetario, les compartimos nuestros datos bancarios.',
+      banco: 'Santander',
+      beneficiario: 'José Gerardo Martínez Vélez',
+      clabe: '014180566171568708',
+      cuenta: '56617156870',
     },
   },
+  rsvp: {
+    deadlineDateLabel: '1 de julio, 2027',
+    deadlineNote: 'Confirmar antes del 1 de julio, 2027',
+  },
   whatsapp: {
-    contactPhone: '5215500000000', // [POR CONFIRMAR] Formato internacional sin '+'
+    contactPhone: '525525764101',
+    displayPhone: '+52 55 2576 4101',
   },
 };

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Copy } from 'lucide-react';
 import { EVENT_DETAILS } from '../../config/eventDetails';
 import { copyToClipboard } from '../../utils/clipboard';
 import { useToast } from '../common/ToastProvider';
@@ -9,29 +8,33 @@ import { EditorialSurface } from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+type BankCopiedField = 'clabe' | 'cuenta' | null;
+
 export const GiftsSection: React.FC = () => {
   const { showToast } = useToast();
   const prefersReducedMotion = useReducedMotion();
 
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
-  const [clabeCopied, setClabeCopied] = useState(false);
+  const [copiedField, setCopiedField] = useState<BankCopiedField>(null);
 
   const { gifts } = EVENT_DETAILS;
   const { bankTransfer } = gifts;
 
-  const handleCopyClabe = async () => {
-    const ok = await copyToClipboard(bankTransfer.clabe);
+  const handleCopyBankField = async (
+    field: Exclude<BankCopiedField, null>,
+    value: string,
+    successToast: string,
+    errorToast: string,
+  ) => {
+    const ok = await copyToClipboard(value);
     if (ok) {
-      setClabeCopied(true);
-      showToast('CLABE copiada al portapapeles', 'olive');
+      setCopiedField(field);
+      showToast(successToast, 'olive');
       window.setTimeout(() => {
-        setClabeCopied(false);
+        setCopiedField((current) => (current === field ? null : current));
       }, 2600);
     } else {
-      showToast(
-        'No fue posible copiar la CLABE. Por favor selecciónala manualmente.',
-        'burgundy',
-      );
+      showToast(errorToast, 'burgundy');
     }
   };
 
@@ -59,7 +62,10 @@ export const GiftsSection: React.FC = () => {
         <h2 className="mt-3 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
           Mesa de Regalos
         </h2>
-        <div aria-hidden="true" className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto" />
+        <div
+          aria-hidden="true"
+          className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto"
+        />
 
         <p className="mt-6 max-w-xl font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
           {gifts.introNote}
@@ -80,16 +86,12 @@ export const GiftsSection: React.FC = () => {
                   <span className="font-sans text-xs text-mocha tracking-wide">
                     {registry.subtitle}
                   </span>
-                  {registry.eventNumber && (
-                    <>
-                      <span aria-hidden="true" className="text-divider">
-                        ·
-                      </span>
-                      <span className="text-[11px] uppercase tracking-[0.18em] text-olive font-sans font-medium tabular-nums">
-                        {registry.eventNumber}
-                      </span>
-                    </>
-                  )}
+                  <span aria-hidden="true" className="text-divider">
+                    ·
+                  </span>
+                  <span className="text-[11px] uppercase tracking-[0.18em] text-olive font-sans font-medium tabular-nums">
+                    Número de evento: {registry.eventNumber}
+                  </span>
                 </div>
               </div>
 
@@ -97,6 +99,7 @@ export const GiftsSection: React.FC = () => {
                 href={registry.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Ver mesa de regalos en ${registry.storeName}`}
                 className="self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 text-xs uppercase tracking-[0.22em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
               >
                 Ver mesa
@@ -105,34 +108,43 @@ export const GiftsSection: React.FC = () => {
           ))}
         </ul>
 
-        {/* Bloque Centrado Elegante: Lluvia de Sobres / Transferencia Bancaria */}
+        {/* Bloque Centrado Elegante: Transferencia Bancaria o Depósito */}
         <div className="mt-12 flex flex-col items-center max-w-md">
           <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
-            Lluvia de Sobres
+            Transferencia Bancaria o Depósito
           </p>
           <p className="mt-2.5 font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
-            También agradecemos con el corazón sus buenos deseos en lluvia de sobres o transferencia bancaria.
+            {bankTransfer.introNote}
           </p>
           <button
             type="button"
             onClick={() => setIsBankModalOpen(true)}
+            data-testid="open-bank-modal-button"
             className="mt-5 inline-flex items-center justify-center min-h-[44px] border-b border-burgundy/65 pb-1 text-xs uppercase tracking-[0.22em] text-burgundy hover:border-espresso hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
           >
-            Lluvia de Sobres / Transferencia Bancaria
+            Ver datos bancarios
           </button>
         </div>
+
+        <p className="mt-12 font-display italic text-base sm:text-lg text-mocha editorial-letterpress">
+          {gifts.closingNote}
+        </p>
       </motion.div>
 
-      {/* Modal Editorial con Datos Bancarios y Botón Copiar CLABE */}
+      {/* Modal Editorial con Datos Bancarios (Santander) y Botones Subrayados de Copiado */}
       <EditorialModal
         isOpen={isBankModalOpen}
         onClose={() => setIsBankModalOpen(false)}
-        eyebrow="Lluvia de Sobres"
-        title="Transferencia Bancaria"
+        eyebrow="Transferencia o Depósito"
+        title="Datos Bancarios"
       >
-        <div className="space-y-4 text-left">
+        <div className="space-y-5 text-left">
+          <p className="font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed text-center">
+            {bankTransfer.introNote}
+          </p>
+
           <dl className="divide-y divide-divider/75 border-y border-divider/75">
-            <div className="py-3 flex items-baseline justify-between gap-4">
+            <div className="py-3.5 flex items-baseline justify-between gap-4">
               <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
                 Banco
               </dt>
@@ -141,7 +153,7 @@ export const GiftsSection: React.FC = () => {
               </dd>
             </div>
 
-            <div className="py-3 flex items-baseline justify-between gap-4">
+            <div className="py-3.5 flex items-baseline justify-between gap-4">
               <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
                 Beneficiario
               </dt>
@@ -150,52 +162,68 @@ export const GiftsSection: React.FC = () => {
               </dd>
             </div>
 
-            <div className="py-3 flex items-baseline justify-between gap-4">
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
-                Cuenta
-              </dt>
-              <dd className="font-sans text-sm text-espresso font-medium tabular-nums text-right">
+            <div className="py-4 space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
+                  CLABE Interbancaria
+                </dt>
+                <button
+                  type="button"
+                  data-testid="copy-clabe-button"
+                  onClick={() =>
+                    handleCopyBankField(
+                      'clabe',
+                      bankTransfer.clabe,
+                      'CLABE copiada al portapapeles',
+                      'No fue posible copiar la CLABE. Por favor selecciónala manualmente.',
+                    )
+                  }
+                  className={`inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[11px] uppercase tracking-[0.2em] transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                    copiedField === 'clabe'
+                      ? 'border-olive text-olive focus-visible:outline-olive'
+                      : 'border-burgundy/65 text-burgundy hover:border-espresso hover:text-espresso focus-visible:outline-burgundy'
+                  }`}
+                >
+                  {copiedField === 'clabe' ? 'CLABE copiada' : 'Copiar CLABE'}
+                </button>
+              </div>
+              <dd className="px-3 py-2.5 border-b border-divider bg-cream/65 font-sans text-sm sm:text-base tracking-[0.1em] text-espresso font-semibold tabular-nums text-center select-all">
+                {bankTransfer.clabe}
+              </dd>
+            </div>
+
+            <div className="py-4 space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
+                  Número de cuenta
+                </dt>
+                <button
+                  type="button"
+                  data-testid="copy-account-button"
+                  onClick={() =>
+                    handleCopyBankField(
+                      'cuenta',
+                      bankTransfer.cuenta,
+                      'Número de cuenta copiado al portapapeles',
+                      'No fue posible copiar el número de cuenta. Por favor selecciónalo manualmente.',
+                    )
+                  }
+                  className={`inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[11px] uppercase tracking-[0.2em] transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                    copiedField === 'cuenta'
+                      ? 'border-olive text-olive focus-visible:outline-olive'
+                      : 'border-burgundy/65 text-burgundy hover:border-espresso hover:text-espresso focus-visible:outline-burgundy'
+                  }`}
+                >
+                  {copiedField === 'cuenta'
+                    ? 'Cuenta copiada'
+                    : 'Copiar cuenta'}
+                </button>
+              </div>
+              <dd className="px-3 py-2.5 border-b border-divider bg-cream/65 font-sans text-sm sm:text-base tracking-[0.12em] text-espresso font-semibold tabular-nums text-center select-all">
                 {bankTransfer.cuenta}
               </dd>
             </div>
-
-            <div className="py-3.5">
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-mocha font-sans">
-                CLABE Interbancaria (18 dígitos)
-              </dt>
-              <dd className="mt-1.5 px-3 py-2.5 border-b border-divider bg-cream/65 font-sans text-sm sm:text-base tracking-[0.12em] text-espresso font-semibold tabular-nums text-center select-all">
-                {bankTransfer.clabeFormatted}
-              </dd>
-            </div>
           </dl>
-
-          <p className="font-sans text-xs text-mocha tracking-wide leading-relaxed">
-            {bankTransfer.referenceNote}
-          </p>
-
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleCopyClabe}
-              className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-sm text-cream transition-colors text-[11px] uppercase tracking-[0.22em] font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
-                clabeCopied
-                  ? 'bg-olive hover:bg-olive/90 focus-visible:outline-olive'
-                  : 'bg-burgundy hover:bg-burgundy-hover focus-visible:outline-burgundy'
-              }`}
-            >
-              {clabeCopied ? (
-                <>
-                  <Check aria-hidden="true" className="w-4 h-4" />
-                  <span>CLABE copiada</span>
-                </>
-              ) : (
-                <>
-                  <Copy aria-hidden="true" className="w-4 h-4" />
-                  <span>Copiar CLABE</span>
-                </>
-              )}
-            </button>
-          </div>
         </div>
       </EditorialModal>
     </EditorialSurface>

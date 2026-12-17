@@ -1,71 +1,36 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
-import { EVENT_DETAILS, VenueDetail } from '../../config/eventDetails';
+import { EVENT_DETAILS, VenueMoment } from '../../config/eventDetails';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { BlindEmbossMargins } from '../editorial/BlindEmbossMargins';
 import { EditorialSurface } from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-interface VenueEditorialBlockProps {
-  venue: VenueDetail;
-  featured?: boolean;
+interface VenueMomentItemProps {
+  moment: VenueMoment;
+  testId?: string;
 }
 
-const VenueEditorialBlock: React.FC<VenueEditorialBlockProps> = ({
-  venue,
-  featured = false,
+const VenueMomentItem: React.FC<VenueMomentItemProps> = ({
+  moment,
+  testId,
 }) => (
-  <article
-    className={`flex flex-col justify-between text-center ${
-      featured
-        ? 'max-w-xl mx-auto py-10 md:py-12 px-2 sm:px-6'
-        : 'py-10 md:py-12 px-2 sm:px-6 md:px-9'
-    }`}
+  <div
+    data-testid={testId}
+    className="py-6 sm:py-7 px-4 sm:px-8 flex flex-col items-center text-center"
   >
-    <div className="flex flex-col items-center">
-      <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
-        {venue.tag}
-      </p>
-
-      <h3 className="mt-3 font-display text-2xl sm:text-[1.95rem] text-espresso editorial-letterpress font-normal leading-tight">
-        {venue.title}
-      </h3>
-
-      <div aria-hidden="true" className="my-4 w-8 h-px editorial-debossed-rule-x" />
-
-      <div className="space-y-1 text-xs sm:text-sm font-sans text-mocha tracking-wide">
-        <p className="text-espresso font-medium">{venue.dateLabel}</p>
-        <p className="tabular-nums">{venue.timeLabel}</p>
-      </div>
-
-      <div className="mt-5 space-y-1.5 max-w-sm">
-        <p className="font-display text-lg sm:text-xl text-espresso editorial-letterpress font-medium">
-          {venue.venueName}
-        </p>
-        <p className="font-sans text-xs sm:text-[13px] text-mocha tracking-wide leading-relaxed">
-          {venue.address}
-        </p>
-        {venue.note && (
-          <p className="pt-2 font-sans text-xs text-mocha italic leading-relaxed">
-            {venue.note}
-          </p>
-        )}
-      </div>
-    </div>
-
-    <div className="mt-7 flex justify-center">
-      <a
-        href={venue.mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 text-xs uppercase tracking-[0.22em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-      >
-        Ver ubicación
-      </a>
-    </div>
-  </article>
+    <p className="text-[11px] uppercase tracking-[0.26em] text-olive editorial-letterpress font-sans font-medium">
+      {moment.tag}
+    </p>
+    <h4 className="mt-2 font-display text-xl sm:text-2xl text-espresso editorial-letterpress font-normal leading-snug">
+      {moment.title}
+    </h4>
+    <p className="mt-2 font-sans text-xs sm:text-sm text-mocha tracking-wide tabular-nums">
+      {moment.dateLabel} · {moment.timeLabel}
+    </p>
+  </div>
 );
 
 export const VenueSection: React.FC = () => {
@@ -75,6 +40,7 @@ export const VenueSection: React.FC = () => {
 
   const engravingAsset = getEditorialAsset('venueEngraving');
   const engravingSrc = !engravingFailed ? engravingAsset.resolvedSrc : null;
+  const { venue } = EVENT_DETAILS;
 
   return (
     <EditorialSurface
@@ -99,9 +65,12 @@ export const VenueSection: React.FC = () => {
           Dónde y Cuándo
         </p>
         <h2 className="mt-3 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
-          Ubicaciones
+          Ubicación
         </h2>
-        <div aria-hidden="true" className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto" />
+        <div
+          aria-hidden="true"
+          className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto"
+        />
 
         {/* Grabado arquitectónico raster real: se omite limpiamente cuando el archivo no existe */}
         {engravingSrc && (
@@ -121,26 +90,63 @@ export const VenueSection: React.FC = () => {
           </figure>
         )}
 
-        <div className="mt-10 w-full">
-          {/* Bloque exclusivo Tier A: Ceremonia Civil y Brindis (Viernes 16) */}
-          {guest.tier === 'A' && (
+        {/* Recinto Único Consolidado: Jardín Alma */}
+        <article
+          data-testid="main-venue-card"
+          className="mt-10 w-full border-y border-divider"
+        >
+          <div className="py-10 md:py-12 px-4 sm:px-8 flex flex-col items-center text-center">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+              {venue.cityState}
+            </p>
+
+            <h3 className="mt-3 font-display text-3xl sm:text-4xl text-espresso editorial-letterpress font-normal leading-tight">
+              {venue.name}
+            </h3>
+
             <div
-              className="w-full border-t border-divider"
-              data-testid="tier-a-civil-venue"
-            >
-              <VenueEditorialBlock
-                venue={EVENT_DETAILS.venues.fridayCivil}
-                featured
+              aria-hidden="true"
+              className="my-5 w-10 h-px editorial-debossed-rule-x"
+            />
+
+            <address className="not-italic max-w-md font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+              {venue.address}
+            </address>
+
+            <div className="mt-7 flex justify-center">
+              <a
+                href={venue.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Ver en mapa: Jardín Alma en Google Maps"
+                className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 text-xs uppercase tracking-[0.22em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+              >
+                Ver en mapa
+              </a>
+            </div>
+          </div>
+
+          {/* Momentos celebrados en el recinto (aislamiento estricto Tier A vs Tier B) */}
+          {guest.tier === 'A' ? (
+            <div className="w-full grid grid-cols-1 md:grid-cols-2 border-t border-divider divide-y md:divide-y-0 md:divide-x divide-divider">
+              <VenueMomentItem
+                moment={venue.moments.tierACivil}
+                testId="tier-a-civil-venue"
+              />
+              <VenueMomentItem
+                moment={venue.moments.saturdayWedding}
+                testId="saturday-wedding-venue"
+              />
+            </div>
+          ) : (
+            <div className="w-full border-t border-divider">
+              <VenueMomentItem
+                moment={venue.moments.saturdayWedding}
+                testId="saturday-wedding-venue"
               />
             </div>
           )}
-
-          {/* Bloques Universales del Sábado 17 separados por filetes finos 1px */}
-          <div className="w-full grid grid-cols-1 md:grid-cols-2 border-y border-divider divide-y md:divide-y-0 md:divide-x divide-divider">
-            <VenueEditorialBlock venue={EVENT_DETAILS.venues.saturdayCeremony} />
-            <VenueEditorialBlock venue={EVENT_DETAILS.venues.saturdayReception} />
-          </div>
-        </div>
+        </article>
       </motion.div>
     </EditorialSurface>
   );

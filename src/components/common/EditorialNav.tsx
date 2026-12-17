@@ -11,6 +11,7 @@ interface NavLinkItem {
 }
 
 const EDITORIAL_NAV_LINKS: readonly NavLinkItem[] = [
+  { href: '#bendicion', label: 'Nuestros padres', tiers: ['A', 'B'] },
   { href: '#cuenta-regresiva', label: 'Cuenta regresiva', tiers: ['A', 'B'] },
   { href: '#ubicacion', label: 'Ubicación', tiers: ['A', 'B'] },
   { href: '#itinerario', label: 'Itinerario', tiers: ['A', 'B'] },

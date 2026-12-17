@@ -295,19 +295,29 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 * **Invariante tras Recarga:** Dado que los navegadores móviles reinician el permiso del `AudioContext` al recargar la página, `audioUnlocked` e `isPlaying` **siempre inician en `false`** al montar la aplicación y **nunca se restauran desde `sessionStorage`**, evitando falsos estados activos.
 * **Control Accesible (`FloatingAudioPlayer`):** Botón flotante inferior derecho (`bg-cream/95 text-espresso`, `aria-pressed={isPlaying}`, `aria-label` dinámico y ecualizador respetuoso de `prefers-reduced-motion`) que permite pausar o reanudar en cualquier momento conforme a WCAG 1.4.2.
 
-#### 6.4. Configuración Centralizada (`src/config/eventDetails.ts`) y Secciones Editoriales Táctiles
-* **Fuente Única Editable (`src/config/eventDetails.ts`):** Centraliza de forma fuertemente tipada recintos, horarios, hitos de itinerario (Viernes Tier A y Sábado Universal), guía de vestimenta, hospedaje segmentado, enlaces de mesa de regalos, datos bancarios/CLABE y teléfono de WhatsApp, permitiendo sustituir datos provisionales (`// [POR CONFIRMAR]`) sin modificar componentes.
+#### 6.4. Configuración Centralizada Real (`src/config/eventDetails.ts`) y Secciones Editoriales Táctiles
+* **Fuente Única Real (`src/config/eventDetails.ts`):** Centraliza con tipado estricto los datos reales aprobados por Montse & Gerardo:
+  * **Protocolo y Bienvenida (`HeroSection`, `ParentsTributeSection`):** Dedicatoria real (*"Entre tantos caminos, la vida nos permitió encontrarnos. Hoy elegimos caminar juntos para siempre."*), bendición de padres (*"Con la bendición de Dios y el amor eterno de nuestros padres"*), Padres de la Novia (Erika Berenice Limas Camacho y Juan Ignacio Alvarado Barajas), Padres del Novio (María Carolina Vélez Martínez y Gerardo Ramón Martínez Díaz † con subtítulo conmemorativo *"Siempre presente en nuestros corazones."*) y campo opcional `godparents` (`[]`, omitido del DOM hasta confirmar nombres).
+  * **Recinto Único Consolidado (`VenueSection`):** **Jardín Alma** (`Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.`) con enlace real de Google Maps (`Ver en mapa`) y bloque de momentos aislado por Tier: Tier A muestra Ceremonia Civil (Viernes 16 de Julio · 18:00 hrs) y Ceremonia Religiosa y Recepción (Sábado 17 de Julio · 13:30 hrs); Tier B y vista genérica muestran únicamente el Sábado 17.
+  * **Itinerario Real (`ItinerarySection`):** Horas verticales (`.editorial-vertical-time`) y divisores `.editorial-debossed-rule-y` cargando Viernes 16 (solo Tier A: `18:00 hrs` Ceremonia Civil) y Sábado 17 (Universal: `13:30` Cita de Invitados, `14:00` Ceremonia Religiosa, `15:00` Cóctel de Bienvenida, `16:00` Banquete, `17:00` Inicio de la Fiesta). `CountdownBand` apunta a `2027-07-17T14:00:00`.
+  * **Doble Código de Vestimenta por Tier y Nota Solo Adultos (`DressCodeSection`):**
+    * **Tier A exclusivamente:** **Boda Civil · Cocktail** (Mujeres: Vestido corto, Caballeros: Traje, 5 muestras de tonos neutros y cálidos en tokens Tailwind/CSS: Arena, Camel, Terracota Suave, Taupe y Espresso, más enlace subrayado `Ver ideas` hacia `https://pin.it/acHfyfRiT`), seguido con divisor editorial de **Boda Religiosa · Formal**.
+    * **Universal (único bloque en DOM para Tier B y vista genérica):** **Boda Religiosa · Formal** (Mujeres: Vestido largo, Caballeros: Traje, 5 muestras en tonos pastel: Rosa Empolvado, Lavanda, Azul Polvo, Salvia Pastel y Durazno con `border-divider/80` y `forced-color-adjust: none`, más enlace subrayado `Ver ideas` hacia `https://pin.it/3UI6ASAqb`).
+    * **Reserva y Política Solo Adultos:** Reserva de tonos blanco y marfil para la novia y bloque editorial **Solo Adultos** con la redacción aprobada.
+  * **Hospedaje Aislado por Tier (`LodgingSection`):** **Hotel Alma Boutique** (Jiutepec, Morelos — Hotel Sede exclusivo Tier A, ausente del DOM en Tier B/genérico) y **Hostería Las Quintas Cuernavaca** (Cuernavaca, Morelos — Hotel con Convenio para Tier B/genérico), ambos con nota editorial limpia indicando que los detalles de tarifa/convenio y reservación se compartirán próximamente (sin tarifas ni códigos ficticios).
+  * **Mesa de Regalos y Datos Bancarios (`GiftsSection`):** Textos reales de apertura y cierre, enlaces subrayados a **Liverpool** (`60094549`) y **El Palacio de Hierro** (`5005848`) —sin Amazon— y modal `EditorialModal` con datos reales de **Santander** (Beneficiario: José Gerardo Martínez Vélez, CLABE `014180566171568708`, Número de cuenta `56617156870`) y botones subrayados `Copiar CLABE` / `Copiar cuenta` con feedback toast accesible.
+  * **RSVP y WhatsApp Real (`RsvpSection`, `whatsappService.ts`):** Fecha límite visible *"Confirmar antes del 1 de julio, 2027"* y enlaces `https://wa.me/525525764101?...` (`+52 55 2576 4101`).
 * **Infraestructura Común y Dirección Editorial sin Chrome Web (`src/components/common/` y `src/utils/clipboard.ts`):**
-  * `EditorialNav`: Sin barra horizontal fija superior; un único botón minimalista flotante en la esquina superior derecha (`top-4 right-4`, píldora `bg-cream/90` con `backdrop-blur-md`, `border-divider/80`, `M & G | Índice`) que despliega un índice vertical limpio y accesible (cierre con `Escape`, clic fuera o al navegar).
-  * `EditorialModal`: Modal reutilizable de tarjeta de papelería editorial sobre `<dialog>` nativo (`showModal()`, `closedby="any"` + fallback Safari, `overscroll-behavior: contain`, `returnValue = ''`) revestido con `botanical-card-frame.webp`, doble filete `1px`, encabezado centrado con `<h1>` en `Pinyon Script`, filete vertical fino y botón de cierre `X` minimalista (`min-w-[44px] min-h-[44px]`), heredado por `GuestLookupModal` y el modal de Transferencia Bancaria/CLABE.
+  * `EditorialNav`: Sin barra horizontal fija superior; un único botón minimalista flotante en la esquina superior derecha (`top-4 right-4`, píldora `bg-cream/95` con `.editorial-cotton-paper`, `border-divider/90`, `M & G | Índice`) que despliega un índice vertical limpio y accesible (incluyendo `#bendicion`, `#cuenta-regresiva`, `#ubicacion`, `#itinerario`, `#vestimenta`, `#hospedaje`, `#regalos`, `#rsvp`; cierre con `Escape`, clic fuera o al navegar).
+  * `EditorialModal`: Modal reutilizable de tarjeta de papelería editorial sobre `<dialog>` nativo (`showModal()`, `closedby="any"` + fallback Safari, `overscroll-behavior: contain`, `returnValue = ''`) revestido con `botanical-card-frame.webp`, doble filete `1px`, encabezado centrado con `<h1>` en `Pinyon Script`, filete vertical fino y botón de cierre `X` minimalista (`min-w-[44px] min-h-[44px]`), heredado por `GuestLookupModal` y el modal de Datos Bancarios Santander.
   * `ToastProvider`: Notificaciones editoriales accesibles (`role="status"`, `aria-live="polite"`, pausa de auto-cierre bajo foco/hover y promoción al *Top Layer* mediante `popover="manual"`).
   * `copyToClipboard` (`src/utils/clipboard.ts`): Copiado seguro con `navigator.clipboard.writeText` y fallback compatible con Safari iOS.
-* **Secciones de Revista (`VenueSection`, `ItinerarySection`, `EditorialPhotoDivider`, `DressCodeSection`, `LodgingSection`, `GiftsSection`):**
-  * **Tipografía y Acciones sin Chrome:** Todos los títulos de sección emplean `Pinyon Script` (`text-5xl md:text-6xl`) con filete vertical fino `1px`, eliminando badges ovalados estilo SaaS. Las acciones en `VenueSection`, `LodgingSection` y `GiftsSection` son **enlaces editoriales subrayados (`1px`, `border-b`, `min-h-[44px]`)**, reservando el botón sólido en Deep Burgundy (`#4F141C`) exclusivamente para la confirmación en `RsvpSection` y `GuestLookupModal`.
-  * **Itinerario con Horas Verticales (`ItinerarySection`):** Cada hito muestra la hora en orientación vertical (`.editorial-vertical-time`) a la izquierda de una línea divisoria `1px` y el título del momento en `Pinyon Script` a la derecha, respetando el aislamiento estricto Tier A (Viernes 16 + Sábado 17) vs Tier B (solo Sábado 17).
-  * **Intermedio Fotográfico (`EditorialPhotoDivider`) y Muestras de Tela (`DressCodeSection`):** Franja fotográfica B&N a sangre (`editorial-divider-bw.webp`) entre Itinerario y Vestimenta; `DressCodeSection` en prosa centrada con tira horizontal de 5 muestras rectangulares de textura seda/lino (`Borgoña`, `Olivo`, `Salvia`, `Champagne`, `Espresso`).
-  * **Hospedaje y Regalos (`LodgingSection`, `GiftsSection`):** Tier A con Hotel Sede + QR vectorial + enlace subrayado de copiado; Tier B sin referencias al Hotel Sede ni Viernes 16; `GiftsSection` con enlaces subrayados a Liverpool, El Palacio de Hierro y Amazon más modal `EditorialModal` con CLABE Interbancaria.
-  * **Inputs Editoriales en `RsvpSection`:** Campos de línea inferior fina (`border-0 border-b border-muted bg-transparent`, `text-base`, `min-h-[48px]`) integrados sobre la tarjeta `botanical-card-frame.webp` manteniendo intactos validación Zod, `useOptimistic`, rollback y WhatsApp.
+* **Aislamiento Estricto de Tier (Zero Information Leak):** En vistas Tier B (`/?guest=invitado-b`) y genérica (`/`), el DOM (`innerText` e `innerHTML`) mantiene **0 referencias** a Viernes, 16 de Julio, Boda Civil, Cocktail, enlace Pinterest `acHfyfRiT` y Hotel Alma Boutique.
+* **Pendientes Reales Restantes (a integrar conforme los novios confirmen):**
+  1. Nombres finales de **padrinos** (`protocol.godparents`).
+  2. Detalles de **tarifa preferencial, convenio y reserva** para Hotel Alma Boutique y Hostería Las Quintas Cuernavaca.
+  3. **Canción definitiva** en `src/assets/audio/`.
+  4. **Fotografías formales** finales de la sesión de los novios.
 
 #### 6.5. Motor RSVP Blindado (`RsvpSection`), Flujo Genérico (`GuestLookupModal`) y Servicios Desacoplados
 1. **Resolución de Invitado Genérico o ID Inválido (`GuestLookupModal.tsx`):**
@@ -331,11 +341,11 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
   * Recordatorio 2: 30 días antes del evento (Advertencia de fecha límite).
   * Recordatorio Final: 7 días antes de la fecha límite para evitar "platos fantasma".
 
-#### 7.2. Mesa de Regalos & Pagos Digitales
-* Enlaces con tracking para **Liverpool**, **El Palacio de Hierro** y **Amazon**.
-* Modal interactivo "Lluvia de Sobres / Transferencia Bancaria":
-  * Presentación elegante del Banco, Beneficiario, Cuenta y CLABE Interbancaria (18 dígitos).
-  * Botón interactivo "Copiar CLABE" con feedback visual háptico y notificación toast (*"CLABE copiada al portapapeles"*).
+#### 7.2. Mesa de Regalos & Transferencia Bancaria
+* Enlaces directos a **Liverpool** (Número de evento `60094549`) y **El Palacio de Hierro** (Número de evento `5005848`).
+* Modal interactivo "Datos Bancarios" (`EditorialModal`):
+  * Presentación elegante de **Santander**, Beneficiario **José Gerardo Martínez Vélez**, **CLABE Interbancaria** (`014180566171568708`) y **Número de cuenta** (`56617156870`).
+  * Botones subrayados editoriales `"Copiar CLABE"` y `"Copiar cuenta"` con feedback visual y notificación toast accesible.
 
 ---
 
@@ -371,16 +381,16 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 │   │       ├── editorial-divider-bw.webp    # Intermedio fotográfico B&N (1440×900, 89.07 KB) — EditorialPhotoDivider (lazy)
 │   │       └── botanical-card-frame.webp    # Marco botánico Warm Cream (1000×1200, 19.07 KB) — RsvpSection y EditorialModal (lazy)
 │   ├── components/
-│   │   ├── editorial/                   # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
-│   │   ├── itinerary/                # ItinerarySection (cronograma segmentado Viernes/Sábado)
-│   │   ├── logistics/                # VenueSection y LodgingSection (QR Hotel Sede / Convenios Tier B)
-│   │   ├── dresscode/                # DressCodeSection (guía de etiqueta formal y paleta sugerida)
-│   │   ├── rsvp/                     # RsvpSection (UI optimista React 19 + Zod) y GuestLookupModal (invitado genérico)
-│   │   ├── gifts/                    # GiftsSection (Liverpool, Palacio, Amazon y modal CLABE)
+│   │   ├── editorial/                   # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
+│   │   ├── itinerary/                # ItinerarySection (cronograma real segmentado Viernes/Sábado)
+│   │   ├── logistics/                # VenueSection (recinto único Jardín Alma) y LodgingSection (Hotel Alma Boutique Tier A / Hostería Las Quintas Tier B)
+│   │   ├── dresscode/                # DressCodeSection (doble código de vestimenta Cocktail Tier A / Formal Universal con Pinterest y Solo Adultos)
+│   │   ├── rsvp/                     # RsvpSection (UI optimista React 19 + Zod + fecha límite 1 jul 2027) y GuestLookupModal (invitado genérico)
+│   │   ├── gifts/                    # GiftsSection (Liverpool 60094549, Palacio 5005848 y modal Santander CLABE/Cuenta)
 │   │   └── common/                   # FloatingAudioPlayer, ToastProvider, EditorialModal, EditorialNav
 │   ├── config/
 │   │   ├── editorialAssets.ts        # Manifiesto tipado de texturas/ilustraciones (Fase 1 y 2) con resolución y fallbacks
-│   │   └── eventDetails.ts           # Fuente única editable de recintos, horarios, hospedaje, regalos y datos bancarios
+│   │   └── eventDetails.ts           # Fuente única con datos reales del evento, protocolo, Jardín Alma, vestimenta dual, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
 │   ├── context/
 │   │   └── GuestContext.tsx          # Estado global de invitado, resolución por código, apertura C00 y ciclo de vida de audio
 │   ├── data/

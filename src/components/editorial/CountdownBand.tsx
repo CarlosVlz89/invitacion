@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
+import { EVENT_DETAILS } from '../../config/eventDetails';
 import { useCountdown } from '../../hooks/useCountdown';
 import { EditorialSurface } from './EditorialSurface';
 import { ScratchCameo } from './ScratchCameo';
 
-// Fecha universal de la boda religiosa y recepción (Sábado 17 de Julio de 2027)
-const WEDDING_TARGET_ISO = '2027-07-17T16:30:00';
+// Fecha universal de la boda religiosa y recepción (Sábado 17 de Julio de 2027 · 14:00 hrs)
+const WEDDING_TARGET_ISO = EVENT_DETAILS.weddingTargetIso;
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface CountdownUnit {

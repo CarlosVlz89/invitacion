@@ -5,6 +5,7 @@ import { EditorialNav } from './components/common/EditorialNav';
 import { FloatingAudioPlayer } from './components/common/FloatingAudioPlayer';
 import { WaxSealEntrance } from './components/editorial/WaxSealEntrance';
 import { HeroSection } from './components/editorial/HeroSection';
+import { ParentsTributeSection } from './components/editorial/ParentsTributeSection';
 import { CountdownBand } from './components/editorial/CountdownBand';
 import { EditorialSurface } from './components/editorial/EditorialSurface';
 import { EditorialPhotoDivider } from './components/editorial/EditorialPhotoDivider';
@@ -66,6 +67,7 @@ const EditorialExperience: React.FC = () => {
       {/* Experiencia Editorial Principal (inert mientras el sobre permanece cerrado) */}
       <main className="relative" inert={!isOpened}>
         <HeroSection />
+        <ParentsTributeSection />
         <CountdownBand />
         <VenueSection />
         <ItinerarySection />

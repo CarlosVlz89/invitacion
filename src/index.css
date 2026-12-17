@@ -43,6 +43,20 @@
   --surface-olive-envelope-dark-rgb: 69 78 43;
   --swatch-sage-rgb: 122 132 99;
 
+  /* Muestras de tela Dress Code: Tonos neutros y cálidos (Cocktail · Tier A) */
+  --swatch-arena-rgb: 216 199 178;
+  --swatch-camel-rgb: 193 154 116;
+  --swatch-terracota-rgb: 181 124 100;
+  --swatch-taupe-rgb: 140 122 107;
+  --swatch-espresso-warm-rgb: 74 55 46;
+
+  /* Muestras de tela Dress Code: Tonos pastel (Formal · Universal) */
+  --swatch-rosa-rgb: 223 182 178;
+  --swatch-lavanda-rgb: 196 183 203;
+  --swatch-azul-rgb: 169 189 203;
+  --swatch-salvia-rgb: 168 184 162;
+  --swatch-durazno-rgb: 228 195 174;
+
   /* Interpolación progresiva de gradientes (fallback seguro para Safari 14+) */
   --in-oklab: ;
 }
@@ -246,12 +260,13 @@
 
   /* Textura sutil de seda/lino para muestras de tela en Dress Code */
   .editorial-swatch-silk {
+    forced-color-adjust: none;
     background-image:
       linear-gradient(
         135deg,
         rgba(250, 247, 241, 0.22) 0%,
         rgba(250, 247, 241, 0.04) 42%,
-        rgba(45, 35, 30, 0.16) 100%
+        rgba(45, 35, 30, 0.14) 100%
       ),
       repeating-linear-gradient(
         90deg,

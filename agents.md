@@ -69,18 +69,37 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 
 ```typescript
 // INVARIANTE ARQUITECTÓNICA:
-// Un invitado Tier B jamás debe recibir, renderizar ni sospechar la existencia de eventos del Viernes.
+// Un invitado Tier B jamás debe recibir, renderizar ni sospechar la existencia de eventos del Viernes,
+// el código de vestimenta de Boda Civil – Cocktail ni el Hotel Alma Boutique (Hotel Sede).
 ```
 
 1. **Aislamiento Condicional Limpio:**
-   * Cuando `guest.tier === 'B'`, el cronograma y el hospedaje deben renderizarse sin espacios residuales, separadores flotantes ni saltos de contenido.
-   * Queda prohibido ocultar elementos con `display: none` o clases CSS como `hidden` si los datos del Viernes quedan presentes en el DOM HTML inspeccionable. El componente debe condicionarse a nivel React:
-     `{guest.tier === 'A' && <EventoCivilCard />}`.
+   * Cuando `guest.tier === 'B'` (o vista genérica `/`), el recinto (`VenueSection`), el itinerario (`ItinerarySection`), el código de vestimenta (`DressCodeSection`), el hospedaje (`LodgingSection`) y el RSVP (`RsvpSection`) deben renderizarse sin espacios residuales, separadores flotantes ni mención alguna en `innerText` o `innerHTML` a Viernes 16, Boda Civil, estilo Cocktail, enlace Pinterest `acHfyfRiT` ni **Hotel Alma Boutique** (Hotel Sede).
+   * En `DressCodeSection`, Tier A visualiza **Boda Civil · Cocktail** (tonos neutros y cálidos + Pinterest `https://pin.it/acHfyfRiT`) seguido de **Boda Religiosa · Formal** (tonos pastel + Pinterest `https://pin.it/3UI6ASAqb`); Tier B y vista genérica renderizan únicamente **Boda Religiosa · Formal**.
+   * En `LodgingSection`, Tier A visualiza exclusivamente **Hotel Alma Boutique** (Jiutepec, Morelos) y Tier B / genérico visualiza exclusivamente **Hostería Las Quintas Cuernavaca** (Cuernavaca, Morelos).
+   * Queda prohibido ocultar elementos con `display: none` o clases CSS como `hidden` si los datos del Viernes, Cocktail o Hotel Sede quedan presentes en el DOM HTML inspeccionable. Todo bloque exclusivo de Tier A debe condicionarse a nivel React (`{guest.tier === 'A' && ...}`).
 2. **Blindaje de Textos:**
    * Para Tier A: "Fin de semana de celebración — 16 y 17 de Julio, 2027".
    * Para Tier B: "Nuestra Boda — Sábado 17 de Julio, 2027".
 3. **Manejo de Invitados No Identificados o URLs Genéricas:**
-   * Si la URL no contiene `?guest=ID` o el ID es inexistente, el sistema debe presentar una vista predeterminada elegante (Tier B genérico) con un modal para ingresar nombre o contactar a los novios, sin romper la aplicación.
+   * Si la URL no contiene `?guest=ID` o el ID es inexistente, el sistema debe presentar una vista predeterminada elegante (Tier B genérico) con un modal para ingresar nombre o contactar a los novios (`+52 55 2576 4101`), sin romper la aplicación.
+
+---
+
+### 4.1. Datos Reales Integrados (`src/config/eventDetails.ts`) y Pendientes Reales Restantes
+
+* **Datos Reales Activos en Producción:**
+  * **Protocolo y Bienvenida:** Dedicatoria real en `HeroSection` y bloque protocolario de padres en `ParentsTributeSection` (Padres de la Novia: Erika Berenice Limas Camacho y Juan Ignacio Alvarado Barajas; Padres del Novio: María Carolina Vélez Martínez y Gerardo Ramón Martínez Díaz † con nota conmemorativa *"Siempre presente en nuestros corazones."*).
+  * **Recinto Único Consolidado (`VenueSection`):** **Jardín Alma** (`Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.`) con enlace real a Google Maps y momentos segmentados por Tier.
+  * **Itinerario Real (`ItinerarySection`):** Viernes 16 (solo Tier A: `18:00 hrs` Ceremonia Civil) y Sábado 17 (Universal: `13:30` Cita de Invitados, `14:00` Ceremonia Religiosa, `15:00` Cóctel de Bienvenida, `16:00` Banquete, `17:00` Inicio de la Fiesta).
+  * **Doble Código de Vestimenta y Nota Solo Adultos (`DressCodeSection`):** Boda Civil · Cocktail (Tier A, 5 muestras neutras/cálidas + Pinterest `acHfyfRiT`), Boda Religiosa · Formal (Universal, 5 muestras pastel + Pinterest `3UI6ASAqb`), reserva de blanco/marfil para la novia y política **Solo Adultos**.
+  * **Mesa de Regalos y Datos Bancarios (`GiftsSection`):** Liverpool (`60094549`), El Palacio de Hierro (`5005848`) y modal Santander (Beneficiario: José Gerardo Martínez Vélez, CLABE `014180566171568708`, Cuenta `56617156870`) con botones subrayados de copiado accesible.
+  * **RSVP y WhatsApp Real (`RsvpSection`, `whatsappService.ts`):** Fecha límite `1 de julio, 2027` y número destino `+52 55 2576 4101` (`https://wa.me/525525764101`).
+* **Pendientes Reales Restantes (fuera de alcance hasta recibir confirmación final):**
+  1. Nombres definitivos de **padrinos** (`EVENT_DETAILS.protocol.godparents`, actualmente `[]` y omitido del DOM).
+  2. Detalles definitivos de **tarifas preferenciales, convenios y enlaces de reservación** para **Hotel Alma Boutique** (Tier A) y **Hostería Las Quintas Cuernavaca** (Tier B).
+  3. **Canción definitiva** elegida por los novios en `src/assets/audio/`.
+  4. **Fotografías formales** finales de la sesión de Montse & Gerardo.
 
 ---
 
@@ -146,16 +165,16 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 │   │   ├── fonts/           # Fuentes web optizadas (WOFF2)
 │   │   └── images/          # 11 assets .webp activos (cotton-paper-tile, botanical-emboss-branch, envelope-texture, envelope-lining-olive, wax-seal-burgundy, vellum-overlay, hero-couple-bw, countdown-relief-bg, couple-cameo-photo, editorial-divider-bw, botanical-card-frame) + 5 fallbacks CSS/SVG
 │   ├── components/
-│   │   ├── editorial/       # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
-│   │   ├── itinerary/       # ItinerarySection (cronograma dinámico segmentado Viernes/Sábado)
-│   │   ├── logistics/       # VenueSection y LodgingSection (ubicaciones, mapas y hospedaje QR / Convenios)
-│   │   ├── dresscode/       # DressCodeSection (guía de etiqueta formal y paleta sugerida)
-│   │   ├── rsvp/            # RsvpSection (formulario blindado, UI optimista) y GuestLookupModal (invitado genérico)
-│   │   ├── gifts/           # GiftsSection (mesa de regalos y modal CLABE)
+│   │   ├── editorial/       # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
+│   │   ├── itinerary/       # ItinerarySection (cronograma dinámico real segmentado Viernes/Sábado)
+│   │   ├── logistics/       # VenueSection (recinto único Jardín Alma) y LodgingSection (Hotel Alma Boutique Tier A / Hostería Las Quintas Tier B)
+│   │   ├── dresscode/       # DressCodeSection (doble código de vestimenta Cocktail Tier A / Formal Universal con Pinterest y política Solo Adultos)
+│   │   ├── rsvp/            # RsvpSection (formulario blindado, fecha límite 1 de julio 2027, UI optimista) y GuestLookupModal (invitado genérico)
+│   │   ├── gifts/           # GiftsSection (Liverpool 60094549, El Palacio de Hierro 5005848 y modal Santander CLABE/Cuenta)
 │   │   └── common/          # FloatingAudioPlayer, ToastProvider, EditorialModal, EditorialNav
 │   ├── config/
 │   │   ├── editorialAssets.ts # Manifiesto tipado de assets táctiles/ilustraciones (Fase 1 y 2) y fallbacks
-│   │   └── eventDetails.ts    # Configuración centralizada editable de recintos, horarios, hospedaje y regalos
+│   │   └── eventDetails.ts    # Datos reales centralizados: protocolo familiar, Jardín Alma, horarios, dress code dual, Solo Adultos, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
 │   ├── context/
 │   │   └── GuestContext.tsx   # Contexto global de invitado, resolución por código, sobre C00 y ciclo de vida de audio
 │   ├── data/
