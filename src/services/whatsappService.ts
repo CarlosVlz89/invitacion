@@ -1,13 +1,13 @@
 import { EVENT_DETAILS } from '../config/eventDetails';
-import { Asistente, Guest, RSVPStatus } from '../types/guest';
+import { Guest, RsvpResponseEstado } from '../types/rsvp';
 import { sanitizeMultilineText, sanitizeText } from '../utils/sanitize';
 
 export interface RsvpWhatsAppPayload {
-  readonly estatusWeb: RSVPStatus;
-  readonly asistentesConfirmados: readonly Asistente[];
-  readonly restriccionesDieteticas?: string;
-  readonly statusCivil?: RSVPStatus;
-  readonly mensajeNovios?: string;
+  readonly estado: RsvpResponseEstado;
+  readonly asistentesConfirmados: number;
+  readonly nombresAcompanantes: readonly string[];
+  readonly restricciones?: string;
+  readonly cancionSugerida?: string;
 }
 
 function getWhatsAppBaseUrl(): string {
@@ -21,55 +21,59 @@ export function buildRsvpWhatsAppUrl(
 ): string {
   const baseUrl = getWhatsAppBaseUrl();
 
-  if (payload.estatusWeb === 'declinado') {
+  if (payload.estado === 'Declinado') {
     const lines: string[] = [
       '¡Hola Montse y Gerardo! Lamentablemente no podremos acompañarlos en su boda:',
-      `Invitado: ${guest.nombreInvitacion}`,
+      `Invitado: ${guest.nombreMostrar}`,
       'Estatus: No podremos asistir',
+      `Clave: ${guest.id_slug}`,
     ];
 
-    const cleanMessage = sanitizeMultilineText(payload.mensajeNovios ?? '', 400);
-    if (cleanMessage.length > 0) {
-      lines.push(`Mensaje: ${cleanMessage}`);
-    }
-
-    lines.push(`Folio: ${guest.id}`);
     return `${baseUrl}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
-  const confirmedCount = payload.asistentesConfirmados.length;
-  const attendeeNames = payload.asistentesConfirmados
-    .map((person) => sanitizeText(person.nombreCompleto, 100))
+  const attendeeNames = payload.nombresAcompanantes
+    .map((name) => sanitizeText(name, 100))
     .filter((name) => name.length > 0)
     .join(', ');
 
-  const cleanDietary = sanitizeMultilineText(
-    payload.restriccionesDieteticas ?? '',
-    280,
-  );
+  const cleanDietary = sanitizeMultilineText(payload.restricciones ?? '', 300);
   const dietaryText = cleanDietary.length > 0 ? cleanDietary : 'Ninguna';
+
+  const cleanSong = sanitizeText(payload.cancionSugerida ?? '', 140);
 
   const lines: string[] = [
     '¡Hola Montse y Gerardo! Confirmo con mucho gusto nuestra asistencia a su boda:',
-    `Invitado: ${guest.nombreInvitacion}`,
-    `Pases confirmados: ${confirmedCount} de ${guest.pasesAsignados}`,
+    `Invitado: ${guest.nombreMostrar}`,
+    `Pases confirmados: ${payload.asistentesConfirmados} de ${guest.pasesAsignados}`,
     `Asistentes: ${attendeeNames}`,
     `Restricciones dietéticas: ${dietaryText}`,
   ];
 
-  // Aislamiento estricto: jamás mencionar Ceremonia Civil ni Viernes 16 a invitados Tier B
-  if (guest.tier === 'A') {
-    const anyCivilConfirmed =
-      payload.statusCivil === 'confirmado' ||
-      payload.asistentesConfirmados.some((person) => person.asisteCivil === true);
-    lines.push(
-      `Ceremonia Civil (Viernes 16): ${anyCivilConfirmed ? 'Sí' : 'No'}`,
-    );
+  if (cleanSong.length > 0) {
+    lines.push(`Canción sugerida: ${cleanSong}`);
   }
 
-  lines.push(`Folio: ${guest.id}`);
+  // Aislamiento estricto: jamás mencionar Viernes 16 ni Ceremonia Civil a invitados Tier B
+  if (guest.tier === 'A') {
+    lines.push('Invitación: Fin de semana de celebración (16 y 17 de Julio)');
+  }
+
+  lines.push(`Clave: ${guest.id_slug}`);
 
   return `${baseUrl}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function buildParticipationWhatsAppUrl(guest: Guest): string {
+  const baseUrl = getWhatsAppBaseUrl();
+  const cleanName = sanitizeText(guest.nombreMostrar, 120);
+
+  const message =
+    cleanName.length > 0
+      ? `¡Hola Montse y Gerardo! Les escribe ${cleanName}. Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.`
+      : '¡Hola Montse y Gerardo! Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.';
+
+  return `${baseUrl}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildGuestHelpWhatsAppUrl(nombreSolicitante?: string): string {

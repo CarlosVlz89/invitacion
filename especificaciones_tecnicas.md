@@ -119,65 +119,52 @@ El objetivo es diseñar y construir una **Single Page Application (SPA)** de exp
 
 ### 4. Modelo de Datos y Validación (TypeScript & Schemas)
 
-#### 4.1. Definición de Entidades (`src/types/guest.ts`)
+#### 4.1. Definición de Entidades y Contrato 1:1 con Cloud Firestore `invitados` (`src/types/rsvp.ts`)
 
-El modelo refleja de manera unívoca la correspondencia con las columnas de Google Sheets y agrega los campos operativos de auditoría y sincronización:
+El modelo refleja de manera exacta la colección de Cloud Firestore `invitados` (ID de documento = `id_slug`) y las columnas del Google Sheet maestro:
 
 ```typescript
 export type TierType = 'A' | 'B';
-export type RSVPStatus = 'pendiente' | 'confirmado' | 'declinado';
-export type SyncOrigin = 'sheets' | 'web';
-
-export interface Asistente {
-  nombreCompleto: string;
-  asisteCivil?: boolean;      // Relevante únicamente para Tier A
-  asisteReligiosa: boolean;
-  restriccionesDieteticas?: string;
-}
+export type GuestCategoria = 'Familia' | 'Amigos' | 'Participación';
+export type TipoInvitacion = 'invitacion' | 'participacion';
+export type GuestEstado = 'Pendiente' | 'Confirmado' | 'Declinado' | 'Participación';
+export type RsvpResponseEstado = 'Confirmado' | 'Declinado';
 
 export interface Guest {
-  // --- Metadatos (Propiedad de los Novios / Google Sheets) ---
-  id: string;                       // Columna: "ID (Único)" (ej. "GM-001")
-  slug?: string;                    // Alias URL-safe opcional (ej. "martinez-velez")
-  nombreInvitacion: string;         // Columna: "Nombre Invitación" (ej. "Familia Martínez Vélez")
-  pasesAsignados: number;           // Columna: "Pases Asignados" (Límite inquebrantable)
-  tier: TierType;                   // Columna: "Tier (A/B)"
-  email?: string;                   // Columna: "Email"
-  telefono?: string;                // Columna: "Teléfono"
+  // --- Metadatos de Solo Lectura (Propiedad de los Novios / Google Sheets) ---
+  readonly id_slug: string;                     // ID de documento en Firestore (ej. "carlos-fernando-martinez")
+  readonly nombreMostrar: string;               // Nombre a mostrar en sobre, portada y pase
+  readonly categoria: GuestCategoria;           // 'Familia' | 'Amigos' | 'Participación'
+  readonly tier: TierType;                      // 'A' (fin de semana) | 'B' (día principal)
+  readonly tipoInvitacion: TipoInvitacion;      // 'invitacion' | 'participacion'
+  readonly pasesAsignados: number;              // 0 para 'participacion'; >= 1 para 'invitacion'
+  readonly notaPersonal?: string;               // Dedicatoria secreta opcional (PersonalNoteSection)
+  readonly telefono?: string;                   // Respaldo de contacto
 
-  // --- Asistencia & RSVP (Propiedad de la Web / Firestore) ---
-  estatusWeb: RSVPStatus;           // Columna: "Estatus Web"
-  asistentesConfirmados: Asistente[]; // Columna: "Asistentes Confirmados"
-  restriccionesDieteticas?: string; // Columna: "Restricciones Dietéticas / Alergias"
-  fechaConfirmacion?: string;       // Columna: "Fecha de Confirmación" (ISO 8601)
-
-  // --- Campos Operativos y Auditoría de Sincronización ---
-  pasesCivil?: number;              // Cupo específico civil (solo Tier A)
-  statusCivil?: RSVPStatus;         // Estatus civil independiente
-  statusRecepcion?: RSVPStatus;      // Estatus recepción
-  mensajeNovios?: string;           // Dedicatoria opcional
-  updatedAt?: string;               // Timestamp última mutación
-  lastSyncedAt?: string;            // Timestamp última sincronización Sheets ⇄ Firestore
-  syncOrigin?: SyncOrigin;          // Origen de la última actualización ('sheets' | 'web')
-}
-
-export interface RSVPFormData {
-  guestId: string;
-  asistentes: Asistente[];
-  asistenciaCivil?: boolean;
-  asistenciaRecepcion: boolean;
-  mensajeNovios?: string;
-  restriccionesDieteticasGenerales?: string;
+  // --- Respuesta RSVP (Únicos 7 campos escribibles desde la Web bajo firestore.rules) ---
+  readonly estado: GuestEstado;                 // 'Pendiente' | 'Confirmado' | 'Declinado' | 'Participación'
+  readonly asistentesConfirmados: number;       // 0 si Declinado; 1..pasesAsignados si Confirmado
+  readonly nombresAcompanantes: readonly string[]; // Lista nominal (máx. pasesAsignados)
+  readonly restricciones: string;               // Restricciones dietéticas / alergias (máx. 300)
+  readonly cancionSugerida: string;             // Canción sugerida para la pista (máx. 140)
+  readonly correo?: string;                     // Correo opcional para confirmación y recordatorios (máx. 120)
+  readonly fechaRespuesta: string | null;       // Timestamp ISO 8601 de última respuesta
 }
 ```
 
 #### 4.2. Validación de Cero Platos Fantasma (`src/types/rsvp.ts` y `src/utils/sanitize.ts`)
-* **Sanitización Anti-XSS (`src/utils/sanitize.ts`):** Todas las cadenas ingresadas (nombres, restricciones dietéticas, dedicatorias y códigos de búsqueda) se limpian mediante `sanitizeText` / `sanitizeMultilineText` eliminando etiquetas HTML, caracteres de control y espacios redundantes antes de validar y persistir.
-* **Fábrica Declarativa Zod (`createRsvpSchema(maxPases, tier)`):**
-  * `asistentes.length` DEBE estar en $[1, \text{guest.pasesAsignados}]$ cuando `asistenciaRecepcion === true`.
-  * Cada `nombreCompleto` exige mínimo 2 palabras alfabéticas de al menos 2 caracteres (soporta acentos/Unicode) y rechaza explícitamente dígitos y placeholders genéricos (`"Acompañante"`, `"Acompañante 1"`, `"Invitado"`, `"Persona"`, `"N/A"`, `"Test"`, etc., sin distinguir mayúsculas ni acentos).
-  * Si `asistenciaRecepcion` es falsa, `asistentesConfirmados` se normaliza como lista vacía `[]` y `estatusWeb` pasa a `'declinado'`.
-  * `asistenciaCivil` / `asisteCivil` se validan y persisten estrictamente cuando `guest.tier === 'A'`.
+* **Sanitización Anti-XSS (`src/utils/sanitize.ts`):** Todas las cadenas ingresadas (nombres, restricciones dietéticas, canción sugerida, correo y slugs de búsqueda) se limpian mediante `sanitizeText` / `sanitizeMultilineText` eliminando etiquetas HTML, caracteres de control y espacios redundantes antes de validar y persistir.
+* **Esquemas Declarativos Zod (`createRsvpSchema(pasesAsignados)` y `createRsvpResponseSchema(pasesAsignados)`):**
+  * `estado`: `'Confirmado' | 'Declinado'`.
+  * `asistentesConfirmados`: `0` si `'Declinado'`; entero entre `1` y `pasesAsignados` si `'Confirmado'`.
+  * `nombresAcompanantes`: arreglo limpio con longitud máxima `pasesAsignados`; cada nombre exige mínimo 2 palabras alfabéticas de al menos 2 caracteres y rechaza dígitos y placeholders genéricos (`"Acompañante"`, `"Invitado"`, `"Persona"`, `"N/A"`, `"Test"`, etc.).
+  * `correo`: opcional; si contiene texto, valida formato de email y límite `<= 120` caracteres.
+  * `restricciones`: opcional (`<= 300` caracteres); `cancionSugerida`: opcional (`<= 140` caracteres).
+* **Variables de Entorno Requeridas (`.env.example` + GitHub Actions Secrets en `.github/workflows/deploy-pages.yml`):**
+  * `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` y `VITE_SHEETS_WEBHOOK_URL` (opcional, reservado para Fase 3B). Ninguna credencial real se versiona en Git (`.env.local` excluido vía `.gitignore`).
+* **Reglas de Seguridad (`firestore.rules`):**
+  * `allow list: if false; allow get: if true; allow create, delete: if false;` sobre `/invitados/{slug}`.
+  * `allow update` bloquea `tipoInvitacion == 'participacion'` y `pasesAsignados < 1`, restringe `affectedKeys().hasOnly(...)` a los 7 campos RSVP, exige coherencia entre `estado`, `asistentesConfirmados <= resource.data.pasesAsignados` y `nombresAcompanantes`, y aplica límites de longitud en todos los strings. Catch-all final denegando cualquier otra ruta.
 
 ---
 
@@ -319,16 +306,17 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
   3. **Canción definitiva** en `src/assets/audio/`.
   4. **Fotografías formales** finales de la sesión de los novios.
 
-#### 6.5. Motor RSVP Blindado (`RsvpSection`), Flujo Genérico (`GuestLookupModal`) y Servicios Desacoplados
-1. **Resolución de Invitado Genérico o ID Inválido (`GuestLookupModal.tsx`):**
-   * Cuando la URL carece de `?guest=ID` o contiene un ID inexistente (`guestLookupError === true`), la vista permanece estrictamente en **Tier B genérico** sin errores ni fugas.
-   * `GuestLookupModal` permite ingresar el código/folio exacto (`resolveGuestByCode` en `GuestContext.tsx`, actualizando la URL vía `history.replaceState` sin exponer jamás el catálogo de invitados) o solicitar el enlace personalizado a los novios por WhatsApp (`buildGuestHelpWhatsAppUrl`).
-2. **Formulario Nominal Blindado (`RsvpSection.tsx` + React Hook Form + Zod):**
-   * Muestra explícitamente el cupo reservado (`"Hemos reservado X pases para tu familia"`), acota el selector estrictamente entre `1` y `guest.pasesAsignados`, genera campos nominales sincronizados con `useFieldArray` y renderiza el selector de Ceremonia Civil (Viernes 16) **únicamente** cuando `guest.tier === 'A'`.
-3. **UI Optimista React 19 y Servicios Desacoplados (`rsvpService.ts` y `whatsappService.ts`):**
-   * Usa `useOptimistic` + `useTransition` para transicionar al instante al estado confirmado (insignia en Verde Olivo `#3C4224`, resumen de asistentes y enlace WhatsApp listo) o declinado, ejecutando *safe rollback* con Toast en Deep Burgundy `#4F141C` si ocurre un error de red.
-   * `src/services/rsvpService.ts`: aplica sanitización y re-validación Zod en profundidad, respeta la soberanía de campos (solo muta campos propiedad de la Web) y opera actualmente sobre un adaptador local temporal en `sessionStorage` (`// [TEMP FASE 2B]`) con la firma asíncrona definitiva lista para conectar Cloud Firestore + webhook Apps Script en Fase 3.
-   * `src/services/whatsappService.ts`: construye URLs `https://wa.me/...` codificadas con `encodeURIComponent` (`buildRsvpWhatsAppUrl` para confirmación/declinación respetando aislamiento Tier A/B y `buildGuestHelpWhatsAppUrl` para contacto).
+#### 6.5. Motor RSVP en Cloud Firestore (`RsvpSection`), Tarjeta de Participación y Experiencia Concierge (Fase 3A)
+1. **Resolución Asíncrona sin Bloquear LCP (`src/config/firebase.ts`, `GuestContext.tsx`, `GuestLookupModal.tsx`):**
+   * `src/config/firebase.ts` inicializa `firebase/app` y `firebase/firestore/lite` de forma perezosa (`getFirestoreDb()`) únicamente cuando existen las 6 variables `VITE_FIREBASE_*`, protegiendo el primer pintado del sobre C00 y la portada.
+   * `fetchGuestBySlug(rawSlug)` normaliza el slug y consulta un único documento (`getDoc(doc(db, 'invitados', slug))`) en Firestore; si Firebase no está configurado en `import.meta.env.DEV`, usa el respaldo local `src/data/mockGuests.ts`. En producción sin configuración o ante un slug inexistente, retorna `null` manteniendo la vista segura Tier B genérica sin errores.
+   * `GuestLookupModal` resuelve códigos asíncronamente, actualiza la URL con `window.history.replaceState` y nunca expone el catálogo de invitados.
+2. **Tarjeta Editorial de Participación (`tipoInvitacion === 'participacion'`):**
+   * Cuando `guest.tipoInvitacion === 'participacion'` (o `pasesAsignados === 0`), `#rsvp` omite el formulario, el selector de pases y la fecha límite, renderizando la tarjeta **"Participación de Boda"** con un botón Deep Burgundy que abre WhatsApp (`+52 55 2576 4101`) con un mensaje prellenado de buenos deseos (`buildParticipationWhatsAppUrl`).
+3. **Formulario Nominal Blindado, UI Optimista y Concierge Post-Confirmación:**
+   * Valida con Zod (`createRsvpSchema` / `createRsvpResponseSchema`) pases (`1..pasesAsignados`), nombres reales, `restricciones`, `correo` opcional y `cancionSugerida` opcional.
+   * `submitRsvpResponse` ejecuta `updateDoc` con únicamente los 7 campos permitidos en `firestore.rules`, dispara opcionalmente un POST no bloqueante a `VITE_SHEETS_WEBHOOK_URL` y restringe `?rsvpTestError=1` estrictamente a `import.meta.env.DEV`.
+   * En estado `'Confirmado'`, presenta las acciones subrayadas **"Agregar a mi calendario (.ics)"** (`src/utils/calendarIcs.ts`, 2 eventos para Tier A / 1 evento Sábado 17 para Tier B) y **"Descargar pase digital"** (`src/utils/digitalPass.ts`, PNG `1080×1500 px` en HTML5 Canvas puro aislado por Tier), junto con el despacho a WhatsApp y edición de respuesta.
 
 ---
 
@@ -361,9 +349,11 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 
 ```
 .
+├── .env.example                      # Plantilla de variables VITE_FIREBASE_* y VITE_SHEETS_WEBHOOK_URL (sin secretos)
+├── firestore.rules                   # Reglas de seguridad Cloud Firestore para colección `invitados`
 ├── scripts/
 │   └── apps-script/
-│       └── sheetsSync.js             # Código Apps Script para Google Sheets (Menú + doPost Webhook)
+│       └── sheetsSync.js             # Código Apps Script para Google Sheets (Fase 3B)
 ├── src/
 │   ├── assets/
 │   │   ├── audio/
@@ -381,32 +371,33 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 │   │       ├── editorial-divider-bw.webp    # Intermedio fotográfico B&N (1440×900, 89.07 KB) — EditorialPhotoDivider (lazy)
 │   │       └── botanical-card-frame.webp    # Marco botánico Warm Cream (1000×1200, 19.07 KB) — RsvpSection y EditorialModal (lazy)
 │   ├── components/
-│   │   ├── editorial/                   # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
+│   │   ├── editorial/                   # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, PersonalNoteSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
 │   │   ├── itinerary/                # ItinerarySection (cronograma real segmentado Viernes/Sábado)
 │   │   ├── logistics/                # VenueSection (recinto único Jardín Alma) y LodgingSection (Hotel Alma Boutique Tier A / Hostería Las Quintas Tier B)
 │   │   ├── dresscode/                # DressCodeSection (doble código de vestimenta Cocktail Tier A / Formal Universal con Pinterest y Solo Adultos)
-│   │   ├── rsvp/                     # RsvpSection (UI optimista React 19 + Zod + fecha límite 1 jul 2027) y GuestLookupModal (invitado genérico)
+│   │   ├── rsvp/                     # RsvpSection (Firestore + Zod + correo/canción + Participación + Concierge .ics/Pase) y GuestLookupModal
 │   │   ├── gifts/                    # GiftsSection (Liverpool 60094549, Palacio 5005848 y modal Santander CLABE/Cuenta)
 │   │   └── common/                   # FloatingAudioPlayer, ToastProvider, EditorialModal, EditorialNav
 │   ├── config/
 │   │   ├── editorialAssets.ts        # Manifiesto tipado de texturas/ilustraciones (Fase 1 y 2) con resolución y fallbacks
-│   │   └── eventDetails.ts           # Fuente única con datos reales del evento, protocolo, Jardín Alma, vestimenta dual, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
+│   │   ├── eventDetails.ts           # Fuente única con datos reales del evento, protocolo, Jardín Alma, vestimenta dual, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
+│   │   └── firebase.ts               # Inicialización perezosa de Firebase App + Firestore Lite (VITE_FIREBASE_*)
 │   ├── context/
-│   │   └── GuestContext.tsx          # Estado global de invitado, resolución por código, apertura C00 y ciclo de vida de audio
+│   │   └── GuestContext.tsx          # Estado global asíncrono (fetchGuestBySlug), apertura C00 y ciclo de vida de audio
 │   ├── data/
-│   │   └── mockGuests.ts             # Mocks temporales de desarrollo (reemplazados por Firestore en Fase 3)
+│   │   └── mockGuests.ts             # Respaldo exclusivo de desarrollo (`import.meta.env.DEV`) sin Firebase configurado
 │   ├── hooks/
 │   │   └── useCountdown.ts           # Hook de cuenta regresiva a Julio 2027
 │   ├── services/
-│   │   ├── firebase.ts               # Inicialización de Firebase SDK (Firestore — Fase 3)
-│   │   ├── rsvpService.ts            # Envío RSVP con sanitización, defensa Zod y adaptador temporal (Firestore en Fase 3)
-│   │   ├── resendService.ts          # Integración de correos recordatorios (Fase 3)
-│   │   └── whatsappService.ts        # Constructor y codificador de enlaces wa.me (confirmación, declinación y ayuda)
+│   │   ├── rsvpService.ts            # Lectura puntual `fetchGuestBySlug` y mutación `submitRsvpResponse` sobre Firestore `invitados/{id_slug}` + webhook opcional
+│   │   └── whatsappService.ts        # Constructor y codificador de enlaces wa.me (confirmación, declinación, participación y ayuda)
 │   ├── types/
-│   │   ├── guest.ts                  # Tipos TypeScript de Guest, Asistente, RSVPFormData y Sincronización
-│   │   └── rsvp.ts                   # Fábrica Zod createRsvpSchema y validación nominal "Cero Platos Fantasma"
+│   │   ├── guest.ts                  # Re-exportación del contrato unificado de `rsvp.ts`
+│   │   └── rsvp.ts                   # Contrato 1:1 de colección `invitados`, esquemas Zod y validación nominal "Cero Platos Fantasma"
 │   └── utils/
+│       ├── calendarIcs.ts            # Generador puro RFC 5545 (.ics) con aislamiento Tier A vs Tier B
 │       ├── clipboard.ts              # Utilidad copyToClipboard con fallback para Safari iOS
+│       ├── digitalPass.ts            # Generador HTML5 Canvas puro de Pase Digital PNG (1080×1500 px)
 │       └── sanitize.ts               # Sanitización anti-XSS y normalización de entradas de texto
 ├── agents.md                         # Reglas maestras para agentes de IA
 ├── especificaciones_tecnicas.md       # Documento formal de arquitectura y especificaciones
@@ -415,22 +406,26 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 
 ---
 
-## 10. Roadmap de Experiencia Concierge (Fase 3 y Fase 4)
+## 10. Estado de Implementación Concierge y Roadmap Restante (Fase 3A, 3B y Fase 4)
 
-A continuación se documentan las 4 mejoras aprobadas de alto impacto editorial y experiencia de invitado para integrarse junto con el backend real (Cloud Firestore + Google Sheets) y el ciclo de vida completo del evento:
+A continuación se documenta el estado de las mejoras de alto impacto editorial y experiencia de invitado:
 
-1. **Dedicatoria Secreta por Invitado (`notaPersonal`) [Fase 3]:**
-   * **Origen de Datos:** Columna opcional `Nota Personal` en Google Sheets sincronizada como `notaPersonal?: string` en Cloud Firestore (propiedad exclusiva de los novios, solo lectura desde la Web y sanitizada contra XSS antes de renderizarse).
-   * **Comportamiento UI:** Si el documento resuelto por `?guest=ID` contiene `notaPersonal`, se renderiza una tarjeta editorial exclusiva en papel algodón dirigida personalmente a ese invitado o familia inmediatamente debajo de la portada `HeroSection`. Si el campo está vacío o se accede con enlace genérico, el bloque no se monta en el DOM (cero espacios residuales).
+1. **Dedicatoria Secreta por Invitado (`notaPersonal`) [Implementado — Fase 3A]:**
+   * **Componente:** `src/components/editorial/PersonalNoteSection.tsx` montado en `src/App.tsx` justo después de `HeroSection`.
+   * **Comportamiento UI:** Si el documento en Firestore `invitados/{id_slug}` contiene `notaPersonal` (no vacío), renderiza una tarjeta íntima sobre papel algodón firmada `"— Montse & Gerardo"`. Si está vacío o en vista genérica, retorna `null` (cero nodos en DOM).
 
-2. **Experiencia Post-Confirmación Concierge [Fase 3]:**
-   * **Calendario Dinámico (`.ics`):** Al completar la confirmación RSVP (`estatusWeb === 'confirmado'`), habilitar la descarga de un archivo `.ics` generado dinámicamente en cliente respetando el aislamiento estricto de Tier: incluye los eventos de **Viernes 16 y Sábado 17 de Julio, 2027** con direcciones para invitados **Tier A**, y exclusivamente **Sábado 17 de Julio, 2027** para invitados **Tier B**.
-   * **Pase Digital Editorial:** Habilitar la descarga de un **Pase Digital** personalizado (imagen exportada con la estética táctil de papel algodón Warm Cream `#F2ECE1`, monograma `M & G`, nombre de la invitación, folio único y pases confirmados nominalmente).
+2. **Tarjeta Editorial de Participación (`tipoInvitacion: 'participacion'`) [Implementado — Fase 3A]:**
+   * **Comportamiento UI:** Cuando `tipoInvitacion === 'participacion'` (o `pasesAsignados === 0`), `RsvpSection` reemplaza el formulario por la tarjeta **"Participación de Boda"** sin selector de pases ni fecha límite y con botón Deep Burgundy para enviar buenos deseos por WhatsApp (`+52 55 2576 4101`). En `firestore.rules`, las escrituras sobre estos registros están bloqueadas a nivel servidor.
 
-3. **"La Canción que No Puede Faltar" en RSVP (`cancionSugerida`) [Fase 3]:**
-   * **Formulario y Validación:** Campo de texto opcional (`cancionSugerida`) integrado en `RsvpSection` bajo esquema Zod con límite de longitud y sanitización anti-XSS.
-   * **Sincronización:** Persistido en Firestore como propiedad de la Web y reflejado vía webhook `doPost(e)` en una columna dedicada de Google Sheets para conformar la playlist colaborativa del DJ.
+3. **Experiencia Post-Confirmación Concierge (`.ics` por Tier y Pase Digital) [Implementado — Fase 3A]:**
+   * **Calendario Dinámico (`src/utils/calendarIcs.ts`):** Genera `Boda-Montse-y-Gerardo.ics` (`America/Mexico_City`) con 2 eventos (Viernes 16 Ceremonia Civil + Sábado 17 Boda Montse & Gerardo) para Tier A, y exclusivamente 1 evento (Sábado 17) para Tier B.
+   * **Pase Digital Editorial (`src/utils/digitalPass.ts`):** Genera y descarga `Pase-Boda-Montse-y-Gerardo.png` (`1080×1500 px`) en HTML5 `<canvas>` nativo sin librerías externas, respetando el aislamiento Tier A vs Tier B.
 
-4. **Segunda Vida — Álbum Colaborativo del Evento [Fase 4]:**
-   * **Activación del Día del Evento:** Modo o ruta activable el día de la boda (**17 de Julio, 2027**) accesible desde el mismo enlace de invitación o códigos QR colocados en las mesas de recepción.
-   * **Propósito:** Permitir que los invitados suban fotografías y videos espontáneos durante la celebración hacia un repositorio compartido privado de Montse & Gerardo, extendiendo la vida útil de la plataforma más allá del RSVP.
+4. **"La Canción que No Puede Faltar" (`cancionSugerida`) y Correo Opcional (`correo`) [Implementado — Fase 3A]:**
+   * Integrados en `RsvpSection.tsx`, validados con Zod (`<= 140` y `<= 120` caracteres), precargados al editar y persistidos en Firestore dentro de los 7 campos permitidos por `firestore.rules`.
+
+5. **Sincronización Bidireccional Google Sheets ⇄ Firestore (`sheetsSync.js` + `VITE_SHEETS_WEBHOOK_URL`) [Siguiente — Fase 3B]:**
+   * El cliente web ya dispara el POST no bloqueante a `VITE_SHEETS_WEBHOOK_URL` al confirmar; en Fase 3B se conecta el script de Google Apps Script (`doPost(e)` + menú de sincronización hacia Firestore).
+
+6. **Segunda Vida — Álbum Colaborativo del Evento [Futuro — Fase 4]:**
+   * **Activación del Día del Evento:** Modo o ruta activable el día de la boda (**17 de Julio, 2027**) accesible desde el mismo enlace de invitación o códigos QR colocados en las mesas de recepción para subir fotos y videos espontáneos a un repositorio compartido privado de Montse & Gerardo.

@@ -103,52 +103,49 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 
 ---
 
-### 5. Protocolo de RSVP "Cero Platos Fantasma"
+### 5. Protocolo de RSVP "Cero Platos Fantasma", Participación y Experiencia Concierge (Fase 3A)
 
-1. **Tope Absoluto de Pases:**
-   * La UI debe mostrar claramente: *"Hemos reservado X pases para tu familia"*.
-   * El selector de asistentes no puede superar numéricamente `guest.pasesAsignados`.
-2. **Identificación Nominal Obligatoria y Sanitización Anti-XSS:**
-   * Implementada activamente en `src/types/rsvp.ts` (`createRsvpSchema` + `validateRealFullName`) y `src/utils/sanitize.ts` (`sanitizeText`, `sanitizeMultilineText`).
-   * Cada pase utilizado exige nombre y apellido reales (mínimo 2 palabras alfabéticas de `>= 2` caracteres), rechazando dígitos y placeholders genéricos (`"Acompañante"`, `"Acompañante 1"`, `"Invitado"`, `"Persona"`, `"N/A"`, `"Test"`, etc., insensible a mayúsculas y acentos).
-   * Toda entrada libre (nombres, restricciones dietéticas, dedicatorias y código de invitación) se sanitiza contra HTML/XSS antes de validar y persistir.
-3. **Despacho Dual Atómico:**
-   * **Paso 1:** Envío de payload a Firestore y sincronización a Google Sheets vía `rsvpService.ts`.
-   * **Paso 2:** Generación del mensaje de WhatsApp estandarizado y codificado:
-     ```
-     ¡Hola Montse y Gerardo! Confirmo con mucho gusto nuestra asistencia a su boda:
-     Invitado: [Nombre de Familia]
-     Pases confirmados: [X de Y]
-     Asistentes: [Nombre 1], [Nombre 2]
-     Restricciones dietéticas: [Restricción o Ninguna]
-     Folio: [ID_INVITADO]
-     ```
-   * **Paso 3:** Disparo de notificación vía Resend API si existe correo electrónico asociado.
+1. **Tope Absoluto de Pases y Tarjeta de Participación:**
+   * Para `tipoInvitacion === 'invitacion'`, la UI muestra claramente *"Hemos reservado X pases para tu familia"* y el selector de asistentes jamás supera `guest.pasesAsignados`.
+   * Para `tipoInvitacion === 'participacion'` (`pasesAsignados === 0`), `#rsvp` renderiza la tarjeta editorial **"Participación de Boda"** sin selector de pases, sin formulario ni fecha límite, con un único botón Deep Burgundy hacia WhatsApp de felicitación (`buildParticipationWhatsAppUrl`).
+2. **Identificación Nominal Obligatoria, Sanitización Anti-XSS y Campos Concierge:**
+   * Implementada activamente en `src/types/rsvp.ts` (`createRsvpSchema`, `createRsvpResponseSchema` + `validateRealFullName`) y `src/utils/sanitize.ts` (`sanitizeText`, `sanitizeMultilineText`).
+   * Cada pase confirmado exige nombre y apellido reales (mínimo 2 palabras alfabéticas de `>= 2` caracteres), rechazando dígitos y placeholders genéricos (`"Acompañante"`, `"Invitado"`, `"Persona"`, `"N/A"`, `"Test"`, etc.).
+   * Campos opcionales validados por Zod: `correo` (email válido, máx. 120), `restricciones` (máx. 300) y `cancionSugerida` (máx. 140).
+   * Toda entrada libre se sanitiza contra HTML/XSS antes de validar y persistir.
+3. **Dedicatoria Secreta y Concierge Post-Confirmación:**
+   * **Dedicatoria Secreta (`PersonalNoteSection`):** Si `guest.notaPersonal?.trim()` tiene contenido, se monta justo después de `HeroSection` sobre papel algodón; si está vacía o es vista genérica, retorna `null` (cero nodos en DOM).
+   * **Calendario `.ics` por Tier (`src/utils/calendarIcs.ts`):** Genera `Boda-Montse-y-Gerardo.ics` (`America/Mexico_City`) con 2 eventos (Viernes 16 + Sábado 17) para Tier A y únicamente 1 evento (Sábado 17) para Tier B, con cero fugas.
+   * **Pase Digital PNG (`src/utils/digitalPass.ts`):** Genera `Pase-Boda-Montse-y-Gerardo.png` (`1080×1500 px`) en HTML5 Canvas nativo sin librerías externas, respetando el aislamiento Tier A vs Tier B.
+4. **Despacho en Cloud Firestore (`invitados/{id_slug}`) + WhatsApp:**
+   * **Paso 1:** Validación Zod y escritura en `invitados/{id_slug}` vía `firebase/firestore/lite` (`updateDoc` perezoso desde `src/config/firebase.ts` y `src/services/rsvpService.ts`), mutando exclusivamente los 7 campos permitidos en `firestore.rules`, más disparo no bloqueante opcional a `VITE_SHEETS_WEBHOOK_URL` (Fase 3B).
+   * **Paso 2:** Generación del mensaje de WhatsApp estandarizado hacia `+52 55 2576 4101` (`src/services/whatsappService.ts`).
+   * **Blindaje de Producción:** El simulador `?rsvpTestError=1` y el respaldo `src/data/mockGuests.ts` están restringidos estrictamente a `import.meta.env.DEV` y eliminados del bundle de producción.
 
 ---
 
-### 6. Protocolo de Sincronización Bidireccional (Google Sheets ⇄ Firestore)
+### 6. Contrato Firestore `invitados`, Reglas de Seguridad (`firestore.rules`) y Sincronización
 
 ```typescript
 // INVARIANTE DE SOBERANÍA DE DATOS:
-// La Web NUNCA sobreescribe metadatos de Sheets (Nombre, Pases, Tier).
-// Google Sheets NUNCA sobreescribe la confirmación de la Web si ya existe un estatus confirmado/declinado.
+// La Web NUNCA sobreescribe metadatos de Sheets (`id_slug`, `nombreMostrar`, `categoria`, `tier`, `tipoInvitacion`, `pasesAsignados`, `notaPersonal`, `telefono`).
+// Google Sheets NUNCA sobreescribe la confirmación de la Web si ya existe un estatus Confirmado/Declinado.
 ```
 
-1. **División Estricta de Columnas:**
-   * **Propiedad de los Novios (Google Sheets):** `ID (Único)`, `Nombre Invitación`, `Pases Asignados`, `Tier (A/B)`, `Email`, `Teléfono`. La web trata estos datos como estrictamente de solo lectura.
-   * **Propiedad de la Web (Firestore / RSVP):** `Estatus Web`, `Asistentes Confirmados`, `Restricciones Dietéticas / Alergias`, `Fecha de Confirmación`. En Google Sheets estas columnas están protegidas contra edición manual accidental.
-2. **Reglas para Google Apps Script (`/scripts/apps-script/sheetsSync.js`):**
-   * El menú "Invitaciones ➔ Actualizar Invitaciones en Web" realiza escrituras por lotes (`batch.set(docRef, data, { merge: true })`).
-   * **Regla Anti-Sobreescritura:** Antes de hacer merge, el script debe respetar cualquier documento existente en Firestore donde `estatusWeb !== 'pendiente'`. No debe resetear campos de asistencia a vacío ni pisar nombres de acompañantes confirmados.
-3. **Pautas de Estado Optimista en React 19 (`src/services/rsvpService.ts`):**
-   * Implementar `useOptimistic` o `startTransition` en el formulario de confirmación.
-   * La UI debe transicionar de inmediato al estado de éxito (insignia verde olivo `#3C4224`, botón wa.me habilitado) sin bloquear al usuario con pantallas de carga opacas.
-   * En caso de error de red con Firestore o el webhook, la interfaz debe revertir ordenadamente el estado optimista (*safe rollback*) y alertar al usuario con un Toast de reintento.
-4. **Webhook de Sincronización a Sheets (`doPost(e)`):**
-   * Al confirmar en la Web, se notifica asíncronamente al endpoint de Apps Script con el payload `{ guestId, estatusWeb, asistentesConfirmados, restriccionesDieteticas, fechaConfirmacion }`.
-   * El script busca la fila por `guestId` (Columna A), actualiza únicamente las columnas de asistencia y aplica fondo verde sutil (`#E8F0E6`) a la fila completa.
-   * Esta arquitectura opera con cero costos sobre el **Plan Spark de Firebase**, al delegar el webhook a una Web App gratuita de Google Apps Script.
+1. **Contrato 1:1 de la Colección Cloud Firestore `invitados` (ID de documento = `id_slug`):**
+   * **Metadatos de Solo Lectura (Propiedad de los Novios / Google Sheets):** `id_slug`, `nombreMostrar`, `categoria` (`'Familia' | 'Amigos' | 'Participación'`), `tier` (`'A' | 'B'`), `tipoInvitacion` (`'invitacion' | 'participacion'`), `pasesAsignados` (`0` en `participacion`, `>= 1` en `invitacion`), `notaPersonal?`, `telefono?`.
+   * **Campos de Respuesta RSVP (Únicos 7 campos escribibles desde la Web):** `estado` (`'Confirmado' | 'Declinado'`), `asistentesConfirmados` (`int`), `nombresAcompanantes` (`string[]`), `restricciones` (`string <= 300`), `cancionSugerida` (`string <= 140`), `correo` (`string <= 120`), `fechaRespuesta` (`string` ISO 8601).
+2. **Reglas de Seguridad (`firestore.rules` — Proyecto `boda-montse-gerardo-2027`):**
+   * `allow list: if false;` (anti-enumeración de la colección `invitados`) y `allow get: if true;` (lectura puntual por capability-URL `id_slug`).
+   * `allow create, delete: if false;` (altas/bajas reservadas a Admin SDK / Google Apps Script).
+   * `allow update:` bloqueado para `tipoInvitacion == 'participacion'` o `pasesAsignados < 1`; restringido estrictamente vía `affectedKeys().hasOnly(...)` a los 7 campos RSVP, validando tope `asistentesConfirmados <= resource.data.pasesAsignados`, `asistentesConfirmados == 0` en `'Declinado'` y límites de longitud en textos y lista.
+   * Regla catch-all final denegando lectura/escritura a cualquier otra ruta (`match /{document=**} { allow read, write: if false; }`).
+3. **Variables de Entorno y Secretos (`.env.example` + `.github/workflows/deploy-pages.yml`):**
+   * Prohibido versionar credenciales reales; configurar únicamente vía `.env.local` (ignorado en `.gitignore`) y GitHub Actions Secrets: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` y `VITE_SHEETS_WEBHOOK_URL` (opcional, Fase 3B).
+4. **UI Optimista en React 19 (`src/services/rsvpService.ts` y `RsvpSection.tsx`):**
+   * Usa `useOptimistic` + `useTransition` para transicionar de inmediato al estado confirmado/declinado sin pantallas de carga bloqueantes y ejecuta *safe rollback* con Toast si falla Firestore.
+5. **Sincronización con Google Sheets (Fase 3B — Pendiente de Despliegue Apps Script):**
+   * `rsvpService.ts` ya dispara un POST no bloqueante a `VITE_SHEETS_WEBHOOK_URL` cuando la variable está configurada; el script `/scripts/apps-script/sheetsSync.js` completa el flujo bidireccional sobre el **Plan Spark de Firebase**.
 
 ---
 
@@ -156,41 +153,44 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 
 ```
 .
+├── .env.example             # Plantilla de variables VITE_FIREBASE_* y VITE_SHEETS_WEBHOOK_URL (sin secretos)
+├── firestore.rules          # Reglas de seguridad Cloud Firestore para colección `invitados`
 ├── scripts/
 │   └── apps-script/
-│       └── sheetsSync.js    # Script de Apps Script vinculado a Google Sheets (Menú + doPost)
+│       └── sheetsSync.js    # Script de Apps Script vinculado a Google Sheets (Fase 3B)
 ├── src/
 │   ├── assets/              # Tipografías locales, monograma SVG, audio y fotografías
 │   │   ├── audio/           # Pista ambiental provisional wedding-theme.mp3 (128 kbps, 44.1 kHz estéreo, 90s, 1.37 MiB, sin ID3)
 │   │   ├── fonts/           # Fuentes web optizadas (WOFF2)
 │   │   └── images/          # 11 assets .webp activos (cotton-paper-tile, botanical-emboss-branch, envelope-texture, envelope-lining-olive, wax-seal-burgundy, vellum-overlay, hero-couple-bw, countdown-relief-bg, couple-cameo-photo, editorial-divider-bw, botanical-card-frame) + 5 fallbacks CSS/SVG
 │   ├── components/
-│   │   ├── editorial/       # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
+│   │   ├── editorial/       # EditorialSurface, BlindEmbossMargins, WaxSealEntrance, HeroSection, PersonalNoteSection, ParentsTributeSection, CountdownBand, ScratchCameo, EditorialPhotoDivider, MonogramMG
 │   │   ├── itinerary/       # ItinerarySection (cronograma dinámico real segmentado Viernes/Sábado)
 │   │   ├── logistics/       # VenueSection (recinto único Jardín Alma) y LodgingSection (Hotel Alma Boutique Tier A / Hostería Las Quintas Tier B)
 │   │   ├── dresscode/       # DressCodeSection (doble código de vestimenta Cocktail Tier A / Formal Universal con Pinterest y política Solo Adultos)
-│   │   ├── rsvp/            # RsvpSection (formulario blindado, fecha límite 1 de julio 2027, UI optimista) y GuestLookupModal (invitado genérico)
+│   │   ├── rsvp/            # RsvpSection (formulario blindado + correo/canción + Participación + Concierge .ics/Pase) y GuestLookupModal
 │   │   ├── gifts/           # GiftsSection (Liverpool 60094549, El Palacio de Hierro 5005848 y modal Santander CLABE/Cuenta)
 │   │   └── common/          # FloatingAudioPlayer, ToastProvider, EditorialModal, EditorialNav
 │   ├── config/
 │   │   ├── editorialAssets.ts # Manifiesto tipado de assets táctiles/ilustraciones (Fase 1 y 2) y fallbacks
-│   │   └── eventDetails.ts    # Datos reales centralizados: protocolo familiar, Jardín Alma, horarios, dress code dual, Solo Adultos, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
+│   │   ├── eventDetails.ts    # Datos reales centralizados: protocolo familiar, Jardín Alma, horarios, dress code dual, Solo Adultos, hospedaje, regalos, Santander y WhatsApp +52 55 2576 4101
+│   │   └── firebase.ts        # Inicialización perezosa de Firebase App + Firestore Lite vía VITE_FIREBASE_*
 │   ├── context/
-│   │   └── GuestContext.tsx   # Contexto global de invitado, resolución por código, sobre C00 y ciclo de vida de audio
+│   │   └── GuestContext.tsx   # Contexto global asíncrono (fetchGuestBySlug), sobre C00 y ciclo de vida de audio
 │   ├── data/
-│   │   └── mockGuests.ts      # Mocks temporales de desarrollo (reemplazados por Firestore en Fase 3)
+│   │   └── mockGuests.ts      # Respaldo exclusivo de desarrollo (`import.meta.env.DEV`) cuando Firebase no está configurado
 │   ├── hooks/
 │   │   └── useCountdown.ts    # Hook de cuenta regresiva a Julio 2027
 │   ├── services/
-│   │   ├── firebase.ts      # Cliente inicializado de Cloud Firestore (Fase 3)
-│   │   ├── rsvpService.ts   # Envío RSVP desacoplado, validación Zod y adaptador temporal (Firestore + Sheets en Fase 3)
-│   │   ├── resendService.ts # API client para recordatorios transaccionales (Fase 3)
-│   │   └── whatsappService.ts # Constructor y codificador de enlaces wa.me (confirmación, declinación y contacto)
+│   │   ├── rsvpService.ts   # Lectura puntual `fetchGuestBySlug` y escritura `submitRsvpResponse` sobre Firestore `invitados/{id_slug}` + webhook opcional
+│   │   └── whatsappService.ts # Constructor y codificador de enlaces wa.me (confirmación, declinación, participación y contacto)
 │   ├── types/
-│   │   ├── guest.ts         # Modelos de datos TypeScript (Guest, Asistente, RSVPFormData, Soberanía de campos)
-│   │   └── rsvp.ts          # Esquemas Zod (createRsvpSchema) y validación nominal "Cero Platos Fantasma"
+│   │   ├── guest.ts         # Re-exportación del contrato unificado de `rsvp.ts`
+│   │   └── rsvp.ts          # Contrato 1:1 de colección `invitados`, esquemas Zod y validación nominal "Cero Platos Fantasma"
 │   └── utils/
+│       ├── calendarIcs.ts   # Generador puro RFC 5545 (.ics) con aislamiento estricto Tier A vs Tier B
 │       ├── clipboard.ts     # Utilidad segura copyToClipboard con fallback Safari iOS
+│       ├── digitalPass.ts   # Generador HTML5 Canvas puro de Pase Digital PNG (1080×1500 px) por Tier
 │       └── sanitize.ts      # Sanitización anti-XSS y normalización de entradas RSVP
 ├── agents.md                # Reglas maestras para agentes de IA
 └── especificaciones_tecnicas.md # Especificaciones formales del proyecto

@@ -1,0 +1,165 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Boda Montse & Gerardo (boda-montse-gerardo-2027)
+// ===============================================================
+//
+// Arquitectura de acceso (Capability-URL SPA):
+// - Los invitados acceden mediante URL con slug único (/?guest=<id_slug>)
+//   sin autenticarse con Firebase Auth (request.auth == null es esperado).
+// - Anti-enumeración: se permite únicamente lectura puntual (`get`) por ID
+//   exacto; cualquier consulta o listado de colección (`list`) está prohibido.
+// - Altas y bajas (`create`, `delete`) se ejecutan exclusivamente desde
+//   backend privilegiado (Firebase Admin SDK / Google Apps Script).
+//
+// Collection: /invitados/{slug}
+// Document ID: <id_slug> (slug URL-safe asignado desde Google Sheets)
+//
+// Campos de metadatos (SOLO LECTURA para clientes — inmutables en update):
+//   - id_slug: string (requerido, inmutable)
+//   - nombreMostrar: string (requerido, inmutable)
+//   - categoria: string ('Familia' | 'Amigos' | 'Participación', inmutable)
+//   - tier: string ('A' | 'B', inmutable — aísla contenido exclusivo de Tier A)
+//   - tipoInvitacion: string ('invitacion' | 'participacion', inmutable)
+//   - pasesAsignados: int (0 para 'participacion', >= 1 para 'invitacion', inmutable)
+//   - notaPersonal: string (opcional, inmutable)
+//   - telefono: string (opcional, inmutable)
+//
+// Campos de respuesta RSVP (ÚNICOS 7 campos modificables por el cliente):
+//   - estado: string ('Confirmado' | 'Declinado')
+//   - asistentesConfirmados: int (1..pasesAsignados si 'Confirmado'; 0 si 'Declinado')
+//   - nombresAcompanantes: list<string> (tamaño <= pasesAsignados; [] si 'Declinado'; cada nombre <= 120 chars)
+//   - restricciones: string (0..300 chars)
+//   - cancionSugerida: string (0..140 chars)
+//   - correo: string (0..120 chars)
+//   - fechaRespuesta: string (ISO-8601 no vacío, 1..64 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Valida tipo string y rango de longitud para prevenir ataques DoS / 1MB
+    function isValidStringLength(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen;
+    }
+
+    // Valida un elemento individual de la lista de acompañantes si existe en el índice
+    function isValidNameAt(names, idx) {
+      return names.size() <= idx
+        || (names[idx] is string && names[idx].size() <= 120);
+    }
+
+    // Valida la lista de acompañantes: tipo list, cota por pasesAsignados e
+    // inspección de tipo/longitud en cada elemento (hasta 15 pases)
+    function hasValidAttendeeNames(names, maxPasses) {
+      return names is list
+        && names.size() <= maxPasses
+        && isValidNameAt(names, 0)
+        && isValidNameAt(names, 1)
+        && isValidNameAt(names, 2)
+        && isValidNameAt(names, 3)
+        && isValidNameAt(names, 4)
+        && isValidNameAt(names, 5)
+        && isValidNameAt(names, 6)
+        && isValidNameAt(names, 7)
+        && isValidNameAt(names, 8)
+        && isValidNameAt(names, 9)
+        && isValidNameAt(names, 10)
+        && isValidNameAt(names, 11)
+        && isValidNameAt(names, 12)
+        && isValidNameAt(names, 13)
+        && isValidNameAt(names, 14);
+    }
+
+    // Verifica que el documento existente sea una invitación confirmable
+    // (bloquea estrictamente registros de 'participacion' o con 0 pases)
+    function isInvitacionEditable(existing) {
+      return 'tipoInvitacion' in existing
+        && existing.tipoInvitacion == 'invitacion'
+        && 'pasesAsignados' in existing
+        && existing.pasesAsignados is int
+        && existing.pasesAsignados >= 1;
+    }
+
+    // ===============================================================
+    // Domain Validator — RSVP Update
+    // ===============================================================
+
+    function isValidRsvpUpdate(incoming, existing) {
+      let allowedRsvpFields = [
+        'estado',
+        'asistentesConfirmados',
+        'nombresAcompanantes',
+        'restricciones',
+        'cancionSugerida',
+        'correo',
+        'fechaRespuesta'
+      ];
+
+      return isInvitacionEditable(existing)
+        // Soberanía de datos: únicamente pueden cambiar los 7 campos de RSVP;
+        // protege metadatos de Sheets y bloquea campos arbitrarios (schema pollution)
+        && incoming.diff(existing).affectedKeys().hasOnly(allowedRsvpFields)
+        // Garantiza que ninguno de los 7 campos RSVP sea eliminado u omitido
+        && incoming.keys().hasAll(allowedRsvpFields)
+        // Estado permitido
+        && incoming.estado in ['Confirmado', 'Declinado']
+        // Coherencia entre estado, conteo de pases y lista de acompañantes
+        && (
+          (
+            incoming.estado == 'Confirmado'
+            && incoming.asistentesConfirmados is int
+            && incoming.asistentesConfirmados >= 1
+            && incoming.asistentesConfirmados <= existing.pasesAsignados
+            && hasValidAttendeeNames(incoming.nombresAcompanantes, existing.pasesAsignados)
+          )
+          ||
+          (
+            incoming.estado == 'Declinado'
+            && incoming.asistentesConfirmados is int
+            && incoming.asistentesConfirmados == 0
+            && incoming.nombresAcompanantes is list
+            && incoming.nombresAcompanantes.size() == 0
+          )
+        )
+        // Validación estricta de tipos y límites de tamaño en campos de texto
+        && isValidStringLength(incoming.restricciones, 0, 300)
+        && isValidStringLength(incoming.cancionSugerida, 0, 140)
+        && isValidStringLength(incoming.correo, 0, 120)
+        && isValidStringLength(incoming.fechaRespuesta, 1, 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /invitados/{slug} {
+      // Anti-enumeración: prohibido listar o consultar toda la colección
+      allow list: if false;
+
+      // Lectura puntual por capability-URL conociendo el id_slug exacto
+      allow get: if true;
+
+      // Altas y bajas reservadas únicamente a Admin SDK / Apps Script
+      allow create, delete: if false;
+
+      // Actualización exclusiva de respuesta RSVP bajo validación estricta
+      allow update: if isValidRsvpUpdate(request.resource.data, resource.data);
+    }
+
+    // ===============================================================
+    // Default Deny Catch-All
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

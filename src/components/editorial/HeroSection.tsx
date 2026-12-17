@@ -15,9 +15,14 @@ export const HeroSection: React.FC = () => {
   const heroPhotoAsset = getEditorialAsset('heroCoupleBw');
   const heroPhotoSrc = !photoFailed ? heroPhotoAsset.resolvedSrc : null;
 
+  const isParticipation =
+    guest.tipoInvitacion === 'participacion' || guest.pasesAsignados === 0;
   const pasesAsignados = guest.pasesAsignados;
-  const pasesTexto =
-    pasesAsignados === 1 ? '1 pase reservado' : `${pasesAsignados} pases reservados`;
+  const pasesTexto = isParticipation
+    ? 'Participación de boda'
+    : pasesAsignados === 1
+      ? '1 pase reservado'
+      : `${pasesAsignados} pases reservados`;
 
   // Blindaje estricto de textos por Tier (Zero Information Leak)
   const dateHeaderLabel =
@@ -132,7 +137,7 @@ export const HeroSection: React.FC = () => {
                 <p className="font-sans text-xs sm:text-sm text-cream/90 md:text-mocha tracking-wide leading-relaxed">
                   Con especial cariño para{' '}
                   <strong className="font-medium text-cream md:text-espresso">
-                    {guest.nombreInvitacion}
+                    {guest.nombreMostrar}
                   </strong>
                 </p>
                 <p className="text-[11px] uppercase tracking-[0.26em] text-cream/90 md:text-olive font-sans font-medium">
@@ -144,7 +149,11 @@ export const HeroSection: React.FC = () => {
 
           {/* Invitación Sutil al Scroll */}
           <a
-            href="#bendicion"
+            href={
+              isIdentifiedGuest && guest.notaPersonal?.trim()
+                ? '#dedicatoria'
+                : '#bendicion'
+            }
             className="mt-8 md:mt-12 group inline-flex flex-col items-center gap-2.5 text-cream/90 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
           >
             <span className="text-[10px] uppercase tracking-[0.32em] font-sans font-medium">

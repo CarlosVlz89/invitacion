@@ -12,6 +12,9 @@ export default defineConfig({
           if (!id.includes('node_modules')) {
             return undefined;
           }
+          if (id.includes('firebase')) {
+            return 'vendor-firebase';
+          }
           if (id.includes('framer-motion')) {
             return 'vendor-motion';
           }

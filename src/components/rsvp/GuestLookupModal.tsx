@@ -19,6 +19,7 @@ export const GuestLookupModal: React.FC<GuestLookupModalProps> = ({
 
   const [codeInput, setCodeInput] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
   const [requesterName, setRequesterName] = useState('');
 
   const codeFieldId = useId();
@@ -30,28 +31,39 @@ export const GuestLookupModal: React.FC<GuestLookupModalProps> = ({
     onClose();
   };
 
-  const handleCodeSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCodeSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanedCode = sanitizeText(codeInput, 80);
 
     if (cleanedCode.length === 0) {
-      setCodeError('Por favor ingresa el código o folio de tu invitación.');
+      setCodeError('Por favor ingresa el código de tu invitación.');
       return;
     }
 
-    const found = resolveGuestByCode(cleanedCode);
-    if (!found) {
-      // Mensaje elegante que nunca expone códigos ni nombres existentes
-      setCodeError(
-        'No encontramos una invitación con ese código. Verifica tu enlace o solicítalo por WhatsApp.',
-      );
-      return;
-    }
-
-    setCodeInput('');
+    setIsSearching(true);
     setCodeError(null);
-    onClose();
-    showToast('¡Bienvenido! Tu invitación personalizada está lista.', 'olive');
+
+    try {
+      const found = await resolveGuestByCode(cleanedCode);
+      if (!found) {
+        // Mensaje elegante que nunca expone códigos ni nombres existentes
+        setCodeError(
+          'No encontramos una invitación con ese código. Verifica tu enlace o solicítalo por WhatsApp.',
+        );
+        return;
+      }
+
+      setCodeInput('');
+      setCodeError(null);
+      onClose();
+      showToast('¡Bienvenido! Tu invitación personalizada está lista.', 'olive');
+    } catch {
+      setCodeError(
+        'No pudimos verificar tu código en este momento. Intenta nuevamente.',
+      );
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   const helpWhatsAppUrl = buildGuestHelpWhatsAppUrl(requesterName);
@@ -85,7 +97,7 @@ export const GuestLookupModal: React.FC<GuestLookupModalProps> = ({
                 setCodeInput(event.target.value);
                 if (codeError) setCodeError(null);
               }}
-              placeholder="Ej. GM-001"
+              placeholder="Ej. carlos-fernando-martinez"
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
@@ -108,9 +120,10 @@ export const GuestLookupModal: React.FC<GuestLookupModalProps> = ({
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.24em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            disabled={isSearching}
+            className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.24em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy disabled:opacity-65 disabled:cursor-wait"
           >
-            Cargar mi invitación
+            {isSearching ? 'Buscando invitación…' : 'Cargar mi invitación'}
           </button>
         </form>
 

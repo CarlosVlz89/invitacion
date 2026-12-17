@@ -184,7 +184,7 @@ export const WaxSealEntrance: React.FC = () => {
             data-testid="envelope-recipient-name"
             className="mt-3 max-w-lg font-script text-4xl sm:text-5xl text-cream font-normal leading-[1.15] drop-shadow-[0_2px_10px_rgba(20,26,10,0.34)]"
           >
-            {guest.nombreInvitacion}
+            {guest.nombreMostrar}
           </p>
         </motion.div>
 

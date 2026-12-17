@@ -6,17 +6,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Guest } from '../types/guest';
-import {
-  DEFAULT_GENERIC_GUEST,
-  GENERIC_GUEST_ID,
-  mockGuests,
-} from '../data/mockGuests';
-import {
-  GuestRsvpUpdate,
-  loadStoredDevRsvp,
-} from '../services/rsvpService';
-import { sanitizeText } from '../utils/sanitize';
+import { Guest, RsvpFirestoreUpdate } from '../types/rsvp';
+import { DEFAULT_GENERIC_GUEST, GENERIC_GUEST_SLUG } from '../data/mockGuests';
+import { fetchGuestBySlug } from '../services/rsvpService';
 import weddingThemeUrl from '../assets/audio/wedding-theme.mp3';
 
 const TARGET_AMBIENT_VOLUME = 0.45;
@@ -26,9 +18,11 @@ export interface GuestContextType {
   guest: Guest;
   isIdentifiedGuest: boolean;
   isGenericGuest: boolean;
+  isLoadingGuest: boolean;
+  lookupError: boolean;
   guestLookupError: boolean;
-  resolveGuestByCode: (code: string) => boolean;
-  applyGuestRsvpUpdate: (update: GuestRsvpUpdate) => void;
+  resolveGuestByCode: (code: string) => Promise<boolean>;
+  applyGuestRsvpUpdate: (update: RsvpFirestoreUpdate) => void;
   isOpened: boolean;
   isOpening: boolean;
   startEnvelopeOpening: () => void;
@@ -42,77 +36,17 @@ export interface GuestContextType {
 
 const GuestContext = createContext<GuestContextType | undefined>(undefined);
 
-function findMockGuestByCode(rawCode: string): Guest | null {
-  const normalized = sanitizeText(rawCode, 80).toLowerCase();
-  if (normalized.length === 0) return null;
-
-  for (const [key, candidate] of Object.entries(mockGuests)) {
-    if (
-      key.toLowerCase() === normalized ||
-      candidate.id.toLowerCase() === normalized ||
-      candidate.slug?.toLowerCase() === normalized
-    ) {
-      return candidate;
-    }
-  }
-
-  return null;
-}
-
-function hydrateGuestWithDevRsvp(baseGuest: Guest): Guest {
-  if (baseGuest.id === GENERIC_GUEST_ID) {
-    return baseGuest;
-  }
-
-  const storedUpdate = loadStoredDevRsvp(baseGuest.id);
-  if (!storedUpdate) {
-    return baseGuest;
-  }
-
-  return {
-    ...baseGuest,
-    estatusWeb: storedUpdate.estatusWeb,
-    asistentesConfirmados: storedUpdate.asistentesConfirmados,
-    restriccionesDieteticas: storedUpdate.restriccionesDieteticas,
-    fechaConfirmacion: storedUpdate.fechaConfirmacion,
-    statusRecepcion: storedUpdate.statusRecepcion,
-    mensajeNovios: storedUpdate.mensajeNovios,
-    updatedAt: storedUpdate.updatedAt,
-    syncOrigin: storedUpdate.syncOrigin,
-    ...(baseGuest.tier === 'A' ? { statusCivil: storedUpdate.statusCivil } : {}),
-  };
-}
-
-interface InitialGuestResolution {
-  readonly guest: Guest;
-  readonly lookupError: boolean;
-}
-
-function resolveInitialGuestState(): InitialGuestResolution {
+function getInitialGuestParam(): string {
   if (typeof window === 'undefined') {
-    return { guest: DEFAULT_GENERIC_GUEST, lookupError: false };
+    return '';
   }
 
-  const searchParams = new URLSearchParams(window.location.search);
-  const rawGuestParam = searchParams.get('guest');
-
-  if (rawGuestParam === null || rawGuestParam.trim().length === 0) {
-    return { guest: DEFAULT_GENERIC_GUEST, lookupError: false };
+  try {
+    const searchParams = new URLSearchParams(window.location.search);
+    return (searchParams.get('guest') ?? '').trim();
+  } catch {
+    return '';
   }
-
-  const matched = findMockGuestByCode(rawGuestParam);
-  if (matched) {
-    return {
-      guest: hydrateGuestWithDevRsvp(matched),
-      lookupError: false,
-    };
-  }
-
-  // ID inexistente -> Tier B genérico seguro + indicador elegante de búsqueda fallida
-  return {
-    guest: DEFAULT_GENERIC_GUEST,
-    lookupError: true,
-  };
 }
 
 function setAudioVolumeSafe(audio: HTMLAudioElement, volume: number): void {
@@ -135,13 +69,13 @@ function createAmbientAudio(): HTMLAudioElement {
 export const GuestProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [initialResolution] = useState<InitialGuestResolution>(
-    resolveInitialGuestState,
+  const [initialGuestParam] = useState<string>(getInitialGuestParam);
+  const [guest, setGuest] = useState<Guest>(DEFAULT_GENERIC_GUEST);
+  const [isLoadingGuest, setIsLoadingGuest] = useState<boolean>(
+    initialGuestParam.length > 0,
   );
-  const [guest, setGuest] = useState<Guest>(initialResolution.guest);
-  const [guestLookupError, setGuestLookupError] = useState<boolean>(
-    initialResolution.lookupError,
-  );
+  const [lookupError, setLookupError] = useState<boolean>(false);
+
   // isOpened vive únicamente en estado de React en memoria para que el sobre C00
   // vuelva a mostrarse al recargar (F5) y permita desbloquear el audio en cada ciclo del documento,
   // manteniéndose abierto en navegación por anclas, modales, RSVP o resize.
@@ -155,6 +89,45 @@ export const GuestProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRafRef = useRef<number | null>(null);
+
+  // Resolución asíncrona no bloqueante de ?guest=slug sin frenar el LCP del sobre C00
+  useEffect(() => {
+    if (initialGuestParam.length === 0) {
+      setIsLoadingGuest(false);
+      setLookupError(false);
+      return;
+    }
+
+    let isActive = true;
+    setIsLoadingGuest(true);
+
+    void fetchGuestBySlug(initialGuestParam)
+      .then((matchedGuest) => {
+        if (!isActive) return;
+
+        if (matchedGuest) {
+          setGuest(matchedGuest);
+          setLookupError(false);
+        } else {
+          setGuest(DEFAULT_GENERIC_GUEST);
+          setLookupError(true);
+        }
+      })
+      .catch(() => {
+        if (!isActive) return;
+        setGuest(DEFAULT_GENERIC_GUEST);
+        setLookupError(true);
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoadingGuest(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [initialGuestParam]);
 
   const cancelVolumeFade = useCallback(() => {
     if (fadeRafRef.current !== null) {
@@ -313,49 +286,54 @@ export const GuestProvider: React.FC<{ children: React.ReactNode }> = ({
     completeEnvelopeOpen();
   }, [completeEnvelopeOpen, unlockAndPlayAudio]);
 
-  const resolveGuestByCode = useCallback((code: string): boolean => {
-    const matched = findMockGuestByCode(code);
-    if (!matched) {
-      return false;
-    }
-
-    const hydrated = hydrateGuestWithDevRsvp(matched);
-    setGuest(hydrated);
-    setGuestLookupError(false);
-
-    if (typeof window !== 'undefined') {
+  const resolveGuestByCode = useCallback(
+    async (code: string): Promise<boolean> => {
+      setIsLoadingGuest(true);
       try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('guest', matched.slug ?? matched.id);
-        window.history.replaceState(null, '', url.toString());
-      } catch {
-        // Ignorar si replaceState no está disponible en el entorno
-      }
-    }
+        const matched = await fetchGuestBySlug(code);
+        if (!matched) {
+          return false;
+        }
 
-    return true;
-  }, []);
+        setGuest(matched);
+        setLookupError(false);
+
+        if (typeof window !== 'undefined') {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('guest', matched.id_slug);
+            window.history.replaceState(null, '', url.toString());
+          } catch {
+            // Ignorar si replaceState no está disponible en el entorno
+          }
+        }
+
+        return true;
+      } finally {
+        setIsLoadingGuest(false);
+      }
+    },
+    [],
+  );
 
   /**
-   * Soberanía de datos: muta únicamente los campos propiedad de la Web/RSVP
+   * Soberanía de datos: muta únicamente los 7 campos permitidos por `firestore.rules`
    * preservando intactos los metadatos de Google Sheets.
    */
-  const applyGuestRsvpUpdate = useCallback((update: GuestRsvpUpdate) => {
+  const applyGuestRsvpUpdate = useCallback((update: RsvpFirestoreUpdate) => {
     setGuest((current) => ({
       ...current,
-      estatusWeb: update.estatusWeb,
+      estado: update.estado,
       asistentesConfirmados: update.asistentesConfirmados,
-      restriccionesDieteticas: update.restriccionesDieteticas,
-      fechaConfirmacion: update.fechaConfirmacion,
-      statusRecepcion: update.statusRecepcion,
-      mensajeNovios: update.mensajeNovios,
-      updatedAt: update.updatedAt,
-      syncOrigin: update.syncOrigin,
-      ...(current.tier === 'A' ? { statusCivil: update.statusCivil } : {}),
+      nombresAcompanantes: update.nombresAcompanantes,
+      restricciones: update.restricciones,
+      cancionSugerida: update.cancionSugerida,
+      correo: update.correo,
+      fechaRespuesta: update.fechaRespuesta,
     }));
   }, []);
 
-  const isIdentifiedGuest = guest.id !== GENERIC_GUEST_ID;
+  const isIdentifiedGuest = guest.id_slug !== GENERIC_GUEST_SLUG;
 
   return (
     <GuestContext.Provider
@@ -363,7 +341,9 @@ export const GuestProvider: React.FC<{ children: React.ReactNode }> = ({
         guest,
         isIdentifiedGuest,
         isGenericGuest: !isIdentifiedGuest,
-        guestLookupError,
+        isLoadingGuest,
+        lookupError,
+        guestLookupError: lookupError,
         resolveGuestByCode,
         applyGuestRsvpUpdate,
         isOpened,

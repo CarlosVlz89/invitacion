@@ -1,6 +1,64 @@
 import { z } from 'zod';
-import { TierType } from './guest';
-import { normalizeForComparison, sanitizeMultilineText, sanitizeText } from '../utils/sanitize';
+import {
+  normalizeForComparison,
+  sanitizeMultilineText,
+  sanitizeText,
+} from '../utils/sanitize';
+
+export type TierType = 'A' | 'B';
+export type GuestCategoria = 'Familia' | 'Amigos' | 'Participación';
+export type TipoInvitacion = 'invitacion' | 'participacion';
+export type GuestEstado =
+  | 'Pendiente'
+  | 'Confirmado'
+  | 'Declinado'
+  | 'Participación';
+export type RsvpResponseEstado = 'Confirmado' | 'Declinado';
+
+/**
+ * Contrato 1:1 con la colección Cloud Firestore `invitados` (ID de documento = `id_slug`)
+ * y el Google Sheet maestro de Montse & Gerardo.
+ */
+export interface Guest {
+  readonly id_slug: string;
+  readonly nombreMostrar: string;
+  readonly categoria: GuestCategoria;
+  readonly tier: TierType;
+  readonly tipoInvitacion: TipoInvitacion;
+  readonly pasesAsignados: number;
+  readonly notaPersonal?: string;
+  readonly telefono?: string;
+  readonly correo?: string;
+  readonly estado: GuestEstado;
+  readonly asistentesConfirmados: number;
+  readonly nombresAcompanantes: readonly string[];
+  readonly restricciones: string;
+  readonly cancionSugerida: string;
+  readonly fechaRespuesta: string | null;
+}
+
+/**
+ * Subconjunto estricto de los 7 campos permitidos en `firestore.rules`
+ * para mutaciones desde el cliente web (Soberanía de Datos).
+ */
+export interface RsvpFirestoreUpdate {
+  readonly estado: RsvpResponseEstado;
+  readonly asistentesConfirmados: number;
+  readonly nombresAcompanantes: string[];
+  readonly restricciones: string;
+  readonly cancionSugerida: string;
+  readonly correo: string;
+  readonly fechaRespuesta: string;
+}
+
+export interface RsvpSubmissionInput {
+  readonly estado: RsvpResponseEstado;
+  readonly asistentesConfirmados: number;
+  readonly nombresAcompanantes: readonly string[];
+  readonly correo?: string;
+  readonly restricciones?: string;
+  readonly cancionSugerida?: string;
+}
 
 const FORBIDDEN_GENERIC_PHRASES: readonly string[] = [
   'acompanante',
@@ -58,6 +116,7 @@ const FORBIDDEN_GENERIC_TOKENS = new Set<string>([
 
 const ALPHABETIC_WORD_REGEX = /^\p{L}+(?:['’-]\p{L}+)*$/u;
 const HAS_DIGIT_REGEX = /\d/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export interface NominalValidationResult {
   readonly valid: boolean;
@@ -104,7 +163,9 @@ export function validateRealFullName(rawName: string): NominalValidationResult {
     };
   }
 
-  const normalizedWords = normalized.split(' ').filter((word) => word.length > 0);
+  const normalizedWords = normalized
+    .split(' ')
+    .filter((word) => word.length > 0);
   for (const token of normalizedWords) {
     if (FORBIDDEN_GENERIC_TOKENS.has(token)) {
       return {
@@ -116,7 +177,9 @@ export function validateRealFullName(rawName: string): NominalValidationResult {
   }
 
   const validSubstantiveWords = rawWords.filter(
-    (word) => ALPHABETIC_WORD_REGEX.test(word) && word.replace(/['’-]/g, '').length >= 2,
+    (word) =>
+      ALPHABETIC_WORD_REGEX.test(word) &&
+      word.replace(/['’-]/g, '').length >= 2,
   );
 
   if (validSubstantiveWords.length < 2) {
@@ -130,76 +193,174 @@ export function validateRealFullName(rawName: string): NominalValidationResult {
   return { valid: true };
 }
 
-const attendeeInputSchema = z.object({
-  nombreCompleto: z.string(),
-  asisteCivil: z.boolean().optional(),
-  asisteReligiosa: z.boolean(),
-  restriccionesDieteticas: z.string().optional(),
-});
+function validateOptionalEmail(rawEmail: string | undefined): boolean {
+  const cleaned = sanitizeText(rawEmail ?? '');
+  if (cleaned.length === 0) return true;
+  return cleaned.length <= 120 && EMAIL_REGEX.test(cleaned);
+}
 
-export function createRsvpSchema(maxPases: number, tier: TierType) {
-  const safeMaxPases = Math.max(1, Math.floor(maxPases));
+/**
+ * Esquema Zod para validar el payload RSVP antes de escribir en Firestore.
+ */
+export function createRsvpResponseSchema(pasesAsignados: number) {
+  const safeMaxPases = Math.max(1, Math.floor(pasesAsignados));
 
   return z
     .object({
-      asistenciaRecepcion: z.boolean(),
-      asistenciaCivil: z.boolean().optional(),
-      asistentes: z.array(attendeeInputSchema),
-      restriccionesDieteticasGenerales: z
+      estado: z.enum(['Confirmado', 'Declinado']),
+      asistentesConfirmados: z.number().int().min(0).max(safeMaxPases),
+      nombresAcompanantes: z.array(z.string()).max(safeMaxPases),
+      correo: z
         .string()
         .optional()
         .refine(
-          (val) => sanitizeMultilineText(val ?? '').length <= 280,
-          'Máximo 280 caracteres en restricciones dietéticas.',
+          (val) => sanitizeText(val ?? '').length <= 120,
+          'El correo electrónico no puede exceder 120 caracteres.',
+        )
+        .refine(
+          validateOptionalEmail,
+          'Por favor ingresa un correo electrónico válido.',
         ),
-      mensajeNovios: z
+      restricciones: z
         .string()
         .optional()
         .refine(
-          (val) => sanitizeMultilineText(val ?? '').length <= 400,
-          'Máximo 400 caracteres en tu dedicatoria.',
+          (val) => sanitizeMultilineText(val ?? '').length <= 300,
+          'Máximo 300 caracteres en restricciones dietéticas.',
+        ),
+      cancionSugerida: z
+        .string()
+        .optional()
+        .refine(
+          (val) => sanitizeText(val ?? '').length <= 140,
+          'Máximo 140 caracteres en tu canción sugerida.',
         ),
     })
     .superRefine((data, ctx) => {
-      if (!data.asistenciaRecepcion) {
+      if (data.estado === 'Declinado') {
+        if (data.asistentesConfirmados !== 0) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['asistentesConfirmados'],
+            message: 'Si declinas la asistencia, el número de asistentes debe ser 0.',
+          });
+        }
+        if (data.nombresAcompanantes.length > 0) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['nombresAcompanantes'],
+            message: 'No se deben incluir asistentes cuando se declina.',
+          });
+        }
         return;
       }
 
-      if (data.asistentes.length < 1) {
+      if (
+        data.asistentesConfirmados < 1 ||
+        data.asistentesConfirmados > safeMaxPases
+      ) {
         ctx.addIssue({
           code: 'custom',
-          path: ['asistentes'],
+          path: ['asistentesConfirmados'],
+          message: `Selecciona entre 1 y ${safeMaxPases} ${
+            safeMaxPases === 1 ? 'pase' : 'pases'
+          }.`,
+        });
+      }
+
+      if (data.nombresAcompanantes.length !== data.asistentesConfirmados) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['nombresAcompanantes'],
+          message: 'Registra el nombre y apellido de cada pase confirmado.',
+        });
+      }
+
+      data.nombresAcompanantes.forEach((rawName, index) => {
+        const result = validateRealFullName(rawName);
+        if (!result.valid) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['nombresAcompanantes', index],
+            message: result.reason ?? 'Ingresa nombre y apellido completos.',
+          });
+        }
+      });
+    });
+}
+
+const attendeeFormItemSchema = z.object({
+  nombre: z.string(),
+});
+
+/**
+ * Esquema Zod para React Hook Form (usa `useFieldArray` con objetos `{ nombre }`).
+ */
+export function createRsvpSchema(pasesAsignados: number) {
+  const safeMaxPases = Math.max(1, Math.floor(pasesAsignados));
+
+  return z
+    .object({
+      estado: z.enum(['Confirmado', 'Declinado']),
+      asistentesConfirmados: z.number().int().min(0).max(safeMaxPases),
+      acompanantes: z.array(attendeeFormItemSchema),
+      correo: z
+        .string()
+        .optional()
+        .refine(
+          (val) => sanitizeText(val ?? '').length <= 120,
+          'El correo electrónico no puede exceder 120 caracteres.',
+        )
+        .refine(
+          validateOptionalEmail,
+          'Por favor ingresa un correo electrónico válido.',
+        ),
+      restricciones: z
+        .string()
+        .optional()
+        .refine(
+          (val) => sanitizeMultilineText(val ?? '').length <= 300,
+          'Máximo 300 caracteres en restricciones dietéticas.',
+        ),
+      cancionSugerida: z
+        .string()
+        .optional()
+        .refine(
+          (val) => sanitizeText(val ?? '').length <= 140,
+          'Máximo 140 caracteres en tu canción sugerida.',
+        ),
+    })
+    .superRefine((data, ctx) => {
+      if (data.estado === 'Declinado') {
+        return;
+      }
+
+      if (data.acompanantes.length < 1) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['acompanantes'],
           message: 'Debes registrar al menos 1 asistente con nombre y apellido.',
         });
         return;
       }
 
-      if (data.asistentes.length > safeMaxPases) {
+      if (data.acompanantes.length > safeMaxPases) {
         ctx.addIssue({
           code: 'custom',
-          path: ['asistentes'],
+          path: ['acompanantes'],
           message: `El máximo permitido para tu invitación es de ${safeMaxPases} ${
             safeMaxPases === 1 ? 'pase' : 'pases'
           }.`,
         });
       }
 
-      data.asistentes.forEach((attendee, index) => {
-        const result = validateRealFullName(attendee.nombreCompleto);
+      data.acompanantes.forEach((attendee, index) => {
+        const result = validateRealFullName(attendee.nombre);
         if (!result.valid) {
           ctx.addIssue({
             code: 'custom',
-            path: ['asistentes', index, 'nombreCompleto'],
-            message:
-              result.reason ?? 'Ingresa nombre y apellido completos.',
-          });
-        }
-
-        if (tier !== 'A' && attendee.asisteCivil) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['asistentes', index, 'asisteCivil'],
-            message: 'Opción no disponible para esta invitación.',
+            path: ['acompanantes', index, 'nombre'],
+            message: result.reason ?? 'Ingresa nombre y apellido completos.',
           });
         }
       });
@@ -208,4 +369,4 @@ export function createRsvpSchema(maxPases: number, tier: TierType) {
 
 export type RsvpSchema = ReturnType<typeof createRsvpSchema>;
 export type RsvpFormValues = z.infer<RsvpSchema>;
-export type RsvpAttendeeFormValues = RsvpFormValues['asistentes'][number];
+export type RsvpResponseSchema = ReturnType<typeof createRsvpResponseSchema>;
