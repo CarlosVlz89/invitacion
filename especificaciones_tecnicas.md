@@ -276,7 +276,7 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
   * **Transición de Revelado y Accesibilidad:** Al tocar, hacer clic o activar por teclado (`Enter` / `Espacio`), la hoja vegetal se levanta y desvanece (`y: -18`, `opacity: 0`, `0.85s`, curva `[0.22, 1, 0.36, 1]`), anunciando el estado en una región `aria-live="polite"`. Bajo `prefers-reduced-motion: reduce`, el revelado ejecuta únicamente una transición de opacidad sin desplazamiento ni escala.
 
 #### 6.3. Audio Ambiental Maestro (`wedding-theme.mp3`), Reproductor Flotante (*Polite Autoplay*) y Ciclo de Vida Móvil
-* **Pista Ambiental Provisional Optimizada:** `src/assets/audio/wedding-theme.mp3` (instrumental piano + cello, MP3 `128 kbps`, `44.1 kHz` estéreo, segmento representativo de `90s` con *fade-in* de `2s` y *fade-out* de `2.5s`, `1,407.39 KB` / `1.37 MiB`, sin metadatos ID3 ni carátulas), importada estáticamente vía Vite en `GuestContext.tsx` sobre `HTMLAudioElement` nativo (sin dependencias externas extra como `howler`).
+* **Pista Ambiental Definitiva Optimizada:** `src/assets/audio/wedding-theme.mp3` (canción definitiva elegida por los novios, optimizada a MP3 `128 kbps`, `44.1 kHz` estéreo, `~2:59` / `179s` en loop, `2,864.69 KB` / `2.73 MiB`, sin metadatos ID3 ni carátulas), importada estáticamente vía Vite en `GuestContext.tsx` sobre `HTMLAudioElement` nativo (sin dependencias externas extra como `howler`).
 * **Protección de LCP y Desbloqueo Síncrono:** Configurada con `loop = true` y `preload = 'metadata'` para evitar la descarga completa del MP3 antes de la interacción del usuario. Al tocar el sello de cera (o `FloatingAudioPlayer`), `unlockAndPlayAudio()` ejecuta `audio.play()` sincrónicamente dentro del gesto del usuario y realiza un *fade-in* gradual de volumen (`0 -> 0.45` en `~1.2s`, con resguardo `try/catch` para Safari iOS donde `audio.volume` es de solo lectura).
 * **Ciclo de Vida Móvil y Resiliencia:** Escucha `visibilitychange` (`document.hidden === true`) y `pagehide` para pausar limpiamente el audio cuando el invitado minimiza el navegador o vuelve a WhatsApp; sincroniza `isPlaying` con eventos nativos `play`, `pause` y `ended`, y captura cualquier rechazo de promesa de `audio.play()` manteniendo `isPlaying = false` sin errores en consola.
 * **Invariante tras Recarga:** Dado que los navegadores móviles reinician el permiso del `AudioContext` al recargar la página, `audioUnlocked` e `isPlaying` **siempre inician en `false`** al montar la aplicación y **nunca se restauran desde `sessionStorage`**, evitando falsos estados activos.
@@ -302,8 +302,7 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 * **Aislamiento Estricto de Tier (Zero Information Leak):** En vistas Tier B (`/?guest=invitado-b`) y genérica (`/`), el DOM (`innerText` e `innerHTML`) mantiene **0 referencias** a Viernes, 16 de Julio, Boda Civil, Cocktail, enlace Pinterest `acHfyfRiT`, Hotel Alma Boutique ni su enlace de WhatsApp Business (`PO63KQ22FUESM1`).
 * **Pendientes Reales Restantes (a integrar conforme los novios confirmen):**
   1. Nombres finales de **padrinos** (`protocol.godparents`).
-  2. **Canción definitiva** en `src/assets/audio/`.
-  3. **Fotografías formales** finales de la sesión de los novios.
+  2. **Fotografías formales** finales de la sesión de los novios.
 
 #### 6.5. Motor RSVP en Cloud Firestore (`RsvpSection`), Tarjeta de Participación y Experiencia Concierge (Fase 3A)
 1. **Resolución Asíncrona sin Bloquear LCP (`src/config/firebase.ts`, `GuestContext.tsx`, `GuestLookupModal.tsx`):**
@@ -356,7 +355,7 @@ Los novios administran la lista de invitados en Google Sheets sin interactuar co
 ├── src/
 │   ├── assets/
 │   │   ├── audio/
-│   │   │   └── wedding-theme.mp3        # Pista ambiental provisional (128 kbps, 44.1 kHz estéreo, 90s, 1.37 MiB, sin ID3) — GuestContext (preload="metadata")
+│   │   │   └── wedding-theme.mp3        # Pista ambiental definitiva (128 kbps, 44.1 kHz estéreo, 179s, 2.73 MiB, sin ID3) — GuestContext (preload="metadata")
 │   │   └── images/                      # 11 assets raster .webp optimizados (0 B EXIF, cero SVG clipart) + 5 fallbacks editoriales
 │   │       ├── cotton-paper-tile.webp       # Papel algodón 600g repetible sin costuras (512×512, 38.53 KB) — .editorial-cotton-paper (lazy)
 │   │       ├── botanical-emboss-branch.webp # Ramas de olivo en blind embossing RGBA (480×720, 41.83 KB) — BlindEmbossMargins (lazy)
