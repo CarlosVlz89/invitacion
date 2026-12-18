@@ -342,6 +342,25 @@
       0 0 0 1px rgba(230, 210, 162, 0.22);
   }
 
+  /* Hoja protectora translúcida de papel vegetal (albanene) sobre el marco en arco */
+  .editorial-vellum-veil {
+    background-color: rgba(242, 236, 225, 0.72);
+    background-image:
+      linear-gradient(
+        122deg var(--in-oklab),
+        rgba(250, 247, 241, 0.56) 0%,
+        rgba(242, 236, 225, 0.16) 44%,
+        rgba(250, 247, 241, 0.44) 56%,
+        rgba(230, 222, 200, 0.34) 100%
+      ),
+      radial-gradient(rgba(45, 35, 30, 0.025) 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 16px 16px;
+    border-left: 1px solid rgba(250, 247, 241, 0.75);
+    box-shadow: -12px 0 28px -12px rgba(24, 5, 8, 0.32);
+    backdrop-filter: blur(2.5px);
+    -webkit-backdrop-filter: blur(2.5px);
+  }
+
   /* Guiño de luz sutil y respiración mínima para el sello de cera C00 */
   .editorial-seal-glint {
     position: relative;
@@ -374,10 +393,6 @@
     .editorial-seal-glint::after {
       display: block;
       animation: editorial-seal-glint-sweep 4.2s ease-in-out infinite;
-    }
-
-    .editorial-tap-hint-pulse {
-      animation: editorial-tap-hint-breathe 3.4s ease-in-out infinite;
     }
   }
 
@@ -485,6 +500,10 @@
       border-color: CanvasText;
     }
 
+    .editorial-vellum-veil {
+      display: none;
+    }
+
     .editorial-seal-glint::after {
       display: none;
     }
@@ -501,10 +520,6 @@
     perspective: 1000px;
   }
 
-  .perspective-1200 {
-    perspective: 1200px;
-  }
-
   .transform-style-3d {
     transform-style: preserve-3d;
     -webkit-transform-style: preserve-3d;
@@ -513,18 +528,6 @@
   .backface-hidden {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-  }
-
-  .editorial-flip-front {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: rotateY(0deg) translateZ(1px);
-  }
-
-  .editorial-flip-back {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: rotateY(180deg) translateZ(1px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -578,15 +581,5 @@
   100% {
     transform: translateX(140%);
     opacity: 0;
-  }
-}
-
-@keyframes editorial-tap-hint-breathe {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
   }
 }
