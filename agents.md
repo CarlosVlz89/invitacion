@@ -74,9 +74,9 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
 ```
 
 1. **Aislamiento Condicional Limpio:**
-   * Cuando `guest.tier === 'B'` (o vista genérica `/`), el recinto (`VenueSection`), el itinerario (`ItinerarySection`), el código de vestimenta (`DressCodeSection`), el hospedaje (`LodgingSection`) y el RSVP (`RsvpSection`) deben renderizarse sin espacios residuales, separadores flotantes ni mención alguna en `innerText` o `innerHTML` a Viernes 16, Boda Civil, estilo Cocktail, enlace Pinterest `acHfyfRiT` ni **Hotel Alma Boutique** (Hotel Sede).
+   * Cuando `guest.tier === 'B'` (o vista genérica `/`), el recinto (`VenueSection`), el itinerario (`ItinerarySection`), el código de vestimenta (`DressCodeSection`), el hospedaje (`LodgingSection`) y el RSVP (`RsvpSection`) deben renderizarse sin espacios residuales, separadores flotantes ni mención alguna en `innerText` o `innerHTML` a Viernes 16, Boda Civil, estilo Cocktail, enlace Pinterest `acHfyfRiT`, **Hotel Alma Boutique** (Hotel Sede) ni su enlace de WhatsApp Business (`PO63KQ22FUESM1`).
    * En `DressCodeSection`, Tier A visualiza **Boda Civil · Cocktail** (tonos neutros y cálidos + Pinterest `https://pin.it/acHfyfRiT`) seguido de **Boda Religiosa · Formal** (tonos pastel + Pinterest `https://pin.it/3UI6ASAqb`); Tier B y vista genérica renderizan únicamente **Boda Religiosa · Formal**.
-   * En `LodgingSection`, Tier A visualiza exclusivamente **Hotel Alma Boutique** (Jiutepec, Morelos) y Tier B / genérico visualiza exclusivamente **Hostería Las Quintas Cuernavaca** (Cuernavaca, Morelos).
+   * En `LodgingSection`, Tier A visualiza exclusivamente **Hotel Alma Boutique** (Jiutepec, Morelos, reservación directa vía WhatsApp Business `https://wa.me/message/PO63KQ22FUESM1?src=qr`) y Tier B / genérico visualiza exclusivamente **Hostería Las Quintas Cuernavaca** (Cuernavaca, Morelos, código de convenio copiable `B17MYG`, 4 beneficios, teléfonos `777 349 1957` / `777 135 9048` y `https://hosterialasquintas.com.mx`).
    * Queda prohibido ocultar elementos con `display: none` o clases CSS como `hidden` si los datos del Viernes, Cocktail o Hotel Sede quedan presentes en el DOM HTML inspeccionable. Todo bloque exclusivo de Tier A debe condicionarse a nivel React (`{guest.tier === 'A' && ...}`).
 2. **Blindaje de Textos:**
    * Para Tier A: "Fin de semana de celebración — 16 y 17 de Julio, 2027".
@@ -93,13 +93,13 @@ La identidad visual adopta una paleta cálida, orgánica y editorial donde **War
   * **Recinto Único Consolidado (`VenueSection`):** **Jardín Alma** (`Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.`) con enlace real a Google Maps y momentos segmentados por Tier.
   * **Itinerario Real (`ItinerarySection`):** Viernes 16 (solo Tier A: `18:00 hrs` Ceremonia Civil) y Sábado 17 (Universal: `13:30` Cita de Invitados, `14:00` Ceremonia Religiosa, `15:00` Cóctel de Bienvenida, `16:00` Banquete, `17:00` Inicio de la Fiesta).
   * **Doble Código de Vestimenta y Nota Solo Adultos (`DressCodeSection`):** Boda Civil · Cocktail (Tier A, 5 muestras neutras/cálidas + Pinterest `acHfyfRiT`), Boda Religiosa · Formal (Universal, 5 muestras pastel + Pinterest `3UI6ASAqb`), reserva de blanco/marfil para la novia y política **Solo Adultos**.
+  * **Hospedaje Real por Tier (`LodgingSection`):** **Hotel Alma Boutique** (Jiutepec, Morelos — exclusivo Tier A con reservación directa vía WhatsApp Business `https://wa.me/message/PO63KQ22FUESM1?src=qr`) y **Hostería Las Quintas Cuernavaca** (Cuernavaca, Morelos — Tier B / Participación / genérico con código de convenio copiable `B17MYG`, 4 beneficios exclusivos, teléfonos `777 349 1957` / `777 135 9048` y enlace a `https://hosterialasquintas.com.mx`).
   * **Mesa de Regalos y Datos Bancarios (`GiftsSection`):** Liverpool (`60094549`), El Palacio de Hierro (`5005848`) y modal Santander (Beneficiario: José Gerardo Martínez Vélez, CLABE `014180566171568708`, Cuenta `56617156870`) con botones subrayados de copiado accesible.
   * **RSVP y WhatsApp Real (`RsvpSection`, `whatsappService.ts`):** Fecha límite `1 de julio, 2027` y número destino `+52 55 2576 4101` (`https://wa.me/525525764101`).
 * **Pendientes Reales Restantes (fuera de alcance hasta recibir confirmación final):**
   1. Nombres definitivos de **padrinos** (`EVENT_DETAILS.protocol.godparents`, actualmente `[]` y omitido del DOM).
-  2. Detalles definitivos de **tarifas preferenciales, convenios y enlaces de reservación** para **Hotel Alma Boutique** (Tier A) y **Hostería Las Quintas Cuernavaca** (Tier B).
-  3. **Canción definitiva** elegida por los novios en `src/assets/audio/`.
-  4. **Fotografías formales** finales de la sesión de Montse & Gerardo.
+  2. **Canción definitiva** elegida por los novios en `src/assets/audio/`.
+  3. **Fotografías formales** finales de la sesión de Montse & Gerardo.
 
 ---
 

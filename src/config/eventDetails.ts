@@ -81,12 +81,32 @@ export interface AdultsOnlyPolicy {
   readonly description: string;
 }
 
-export interface HotelRecommendation {
+export interface HotelPhoneContact {
+  readonly display: string;
+  readonly href: string;
+}
+
+export interface HostHotelRecommendation {
   readonly id: string;
   readonly badgeLabel: string;
   readonly name: string;
   readonly cityState: string;
   readonly detailsNote: string;
+  readonly whatsappBookingUrl: string;
+  readonly whatsappBookingLabel: string;
+}
+
+export interface PartnerHotelRecommendation {
+  readonly id: string;
+  readonly badgeLabel: string;
+  readonly name: string;
+  readonly cityState: string;
+  readonly detailsNote: string;
+  readonly groupCode: string;
+  readonly benefits: readonly string[];
+  readonly reservationPhones: readonly HotelPhoneContact[];
+  readonly websiteUrl: string;
+  readonly websiteLabel: string;
 }
 
 export interface GiftRegistryItem {
@@ -131,8 +151,8 @@ export interface EventDetailsConfig {
   readonly dressCode: DressCodeConfig;
   readonly adultsOnlyPolicy: AdultsOnlyPolicy;
   readonly lodging: {
-    readonly tierAHostHotel: HotelRecommendation;
-    readonly tierBPartnerHotel: HotelRecommendation;
+    readonly tierAHostHotel: HostHotelRecommendation;
+    readonly tierBPartnerHotel: PartnerHotelRecommendation;
   };
   readonly gifts: {
     readonly introNote: string;
@@ -306,7 +326,9 @@ export const EVENT_DETAILS: EventDetailsConfig = {
       name: 'Hotel Alma Boutique',
       cityState: 'Jiutepec, Morelos',
       detailsNote:
-        'Los detalles de tarifa preferencial y reservación se compartirán próximamente.',
+        'Las reservaciones se realizan directamente vía WhatsApp Business del hotel.',
+      whatsappBookingUrl: 'https://wa.me/message/PO63KQ22FUESM1?src=qr',
+      whatsappBookingLabel: 'Reservar por WhatsApp',
     },
     tierBPartnerHotel: {
       id: 'hosteria-las-quintas',
@@ -314,7 +336,20 @@ export const EVENT_DETAILS: EventDetailsConfig = {
       name: 'Hostería Las Quintas Cuernavaca',
       cityState: 'Cuernavaca, Morelos',
       detailsNote:
-        'Los detalles de convenio y reservación se compartirán próximamente.',
+        'Al realizar tu reservación, menciona el código de convenio para disfrutar de los beneficios exclusivos de nuestra boda.',
+      groupCode: 'B17MYG',
+      benefits: [
+        'Descuento en tarifa',
+        'Copa de bienvenida',
+        'Descuento en maquillaje, peinado y spa',
+        'Descuento del 20% en Brunch Dominical',
+      ],
+      reservationPhones: [
+        { display: '777 349 1957', href: 'tel:+527773491957' },
+        { display: '777 135 9048', href: 'tel:+527771359048' },
+      ],
+      websiteUrl: 'https://hosterialasquintas.com.mx',
+      websiteLabel: 'hosterialasquintas.com.mx',
     },
   },
   gifts: {
