@@ -199,8 +199,7 @@ export const EVENT_DETAILS: EventDetailsConfig = {
     name: 'Jardín Alma',
     cityState: 'Jiutepec, Morelos',
     address: 'Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.',
-    mapsUrl:
-      'https://maps.google.com/maps?q=Jardin%20Alma&place_id=ChIJRY-hBgDfzYUR0no8n6ZH5EQ',
+    mapsUrl: 'https://maps.app.goo.gl/M5GvFViYSgSHkyFC8',
     moments: {
       tierACivil: {
         id: 'civil-viernes',

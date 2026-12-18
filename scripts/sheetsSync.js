@@ -88,8 +88,7 @@ var ROW_BG_DECLINED = '#F5EAEA';
 
 var VENUE_NAME = 'Jardín Alma';
 var VENUE_ADDRESS = 'Begonias 10, Atlacomulco, 62560 Jiutepec, Mor.';
-var VENUE_MAPS_URL =
-  'https://maps.google.com/maps?q=Jardin%20Alma&place_id=ChIJRY-hBgDfzYUR0no8n6ZH5EQ';
+var VENUE_MAPS_URL = 'https://maps.app.goo.gl/M5GvFViYSgSHkyFC8';
 
 // ============================================================================
 // 1. MENÚ PERSONALIZADO EN GOOGLE SHEETS
