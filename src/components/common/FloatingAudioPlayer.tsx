@@ -50,7 +50,7 @@ export const FloatingAudioPlayer: React.FC = () => {
             )}
           </div>
 
-          <span className="text-[11px] font-sans font-medium tracking-wider uppercase text-espresso group-hover:text-burgundy transition-colors">
+          <span className="text-[0.8125rem] font-sans font-medium tracking-[0.12em] uppercase text-espresso group-hover:text-burgundy transition-colors">
             {isPlaying ? 'Música activa' : 'Silencio'}
           </span>
 

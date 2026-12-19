@@ -9,7 +9,7 @@ export default {
       colors: {
         cream: 'rgb(var(--bg-cream-rgb) / <alpha-value>)',
         'cream-deep': 'rgb(var(--bg-cream-deep-rgb) / <alpha-value>)',
-        parchment: 'rgb(var(--bg-cream-deep-rgb) / <alpha-value>)',
+        parchment: 'rgb(var(--surface-parchment-rgb) / <alpha-value>)',
         card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
         espresso: 'rgb(var(--text-espresso-rgb) / <alpha-value>)',
         mocha: 'rgb(var(--text-mocha-rgb) / <alpha-value>)',
@@ -17,6 +17,8 @@ export default {
         muted: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
         divider: 'rgb(var(--border-divider-rgb) / <alpha-value>)',
         olive: 'rgb(var(--accent-olive-rgb) / <alpha-value>)',
+        'olive-deep': 'rgb(var(--surface-olive-deep-rgb) / <alpha-value>)',
+        'antique-gold': 'rgb(var(--accent-antique-gold-rgb) / <alpha-value>)',
         'olive-envelope': 'rgb(var(--surface-olive-envelope-rgb) / <alpha-value>)',
         'olive-envelope-dark': 'rgb(var(--surface-olive-envelope-dark-rgb) / <alpha-value>)',
         sage: 'rgb(var(--swatch-sage-rgb) / <alpha-value>)',

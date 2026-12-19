@@ -86,19 +86,19 @@ export const EditorialNav: React.FC = () => {
         aria-expanded={menuOpen}
         aria-controls="editorial-index-menu"
         aria-label={menuOpen ? 'Cerrar índice de secciones' : 'Abrir índice de secciones'}
-        className="inline-flex items-center gap-2.5 px-4 h-11 rounded-full bg-cream/95 editorial-cotton-paper border border-divider/90 shadow-sm text-espresso hover:text-burgundy hover:border-burgundy/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
+        className="inline-flex items-center gap-2.5 px-4 py-2 min-h-[44px] rounded-full bg-cream/95 editorial-cotton-paper border border-divider/90 shadow-sm text-espresso hover:text-burgundy hover:border-burgundy/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
       >
-        <span className="font-display text-sm tracking-[0.16em] text-burgundy editorial-letterpress font-medium">
+        <span className="font-display text-base tracking-[0.14em] text-burgundy editorial-letterpress font-medium">
           M &amp; G
         </span>
-        <span aria-hidden="true" className="w-px h-3.5 editorial-debossed-rule-y" />
-        <span className="text-[10px] uppercase tracking-[0.22em] font-sans font-medium text-espresso">
+        <span aria-hidden="true" className="w-px h-4 editorial-debossed-rule-y" />
+        <span className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.16em] font-sans font-medium text-espresso">
           {menuOpen ? 'Cerrar' : 'Índice'}
         </span>
         {menuOpen ? (
-          <X aria-hidden="true" className="w-3.5 h-3.5 text-espresso" />
+          <X aria-hidden="true" className="w-4 h-4 text-espresso" />
         ) : (
-          <Menu aria-hidden="true" className="w-3.5 h-3.5 text-espresso" />
+          <Menu aria-hidden="true" className="w-4 h-4 text-espresso" />
         )}
       </button>
 
@@ -106,14 +106,14 @@ export const EditorialNav: React.FC = () => {
       {menuOpen && (
         <div
           id="editorial-index-menu"
-          className="mt-2.5 w-[min(calc(100dvw-2rem),16.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-sm bg-cream/95 editorial-cotton-paper border border-divider/90 shadow-lg px-5 py-3 text-espresso"
+          className="mt-2.5 w-[min(calc(100dvw-2rem),18rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-sm bg-cream/95 editorial-cotton-paper border border-divider/90 shadow-lg px-5 py-3 text-espresso"
         >
           <ul className="flex flex-col divide-y divide-divider/70">
             <li>
               <a
                 href="#portada"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center min-h-[44px] py-2 text-[11px] uppercase tracking-[0.24em] font-sans font-medium text-burgundy hover:text-espresso transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy rounded-sm"
+                className="flex items-center min-h-[44px] py-2.5 text-[0.9375rem] uppercase tracking-[0.12em] font-sans font-medium text-burgundy hover:text-espresso transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy rounded-sm"
               >
                 Portada · M &amp; G
               </a>
@@ -123,7 +123,7 @@ export const EditorialNav: React.FC = () => {
                 <a
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center min-h-[44px] py-2 text-[11px] uppercase tracking-[0.24em] font-sans font-medium text-espresso hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy rounded-sm"
+                  className="flex items-center min-h-[44px] py-2.5 text-[0.9375rem] uppercase tracking-[0.12em] font-sans font-medium text-espresso hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy rounded-sm"
                 >
                   {item.label}
                 </a>

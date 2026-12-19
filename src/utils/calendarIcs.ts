@@ -46,7 +46,7 @@ function buildVEventBlock(spec: CalendarEventSpec, dtStampUtc: string): string {
 
 /**
  * Construye el contenido RFC 5545 (.ics) respetando estrictamente el aislamiento Tier A vs Tier B.
- * - Tier A: 2 eventos (Viernes 16 Ceremonia Civil + Sábado 17 Boda Montse & Gerardo).
+ * - Tier A: 2 eventos (Viernes 16 Ceremonia civil e Icebreaker + Sábado 17 Boda Montse & Gerardo).
  * - Tier B: 1 único evento (Sábado 17 Boda Montse & Gerardo), cero menciones al Viernes 16.
  */
 export function buildWeddingCalendarIcs(tier: TierType): string {
@@ -58,11 +58,11 @@ export function buildWeddingCalendarIcs(tier: TierType): string {
   if (tier === 'A') {
     events.push({
       uid: 'boda-montse-gerardo-2027-civil@montseygerardo.mx',
-      summary: 'Ceremonia Civil — Montse & Gerardo',
+      summary: 'Ceremonia civil e Icebreaker — Montse & Gerardo',
       dtStartLocal: '20270716T180000',
       dtEndLocal: '20270716T220000',
       location: fullLocation,
-      description: `Ceremonia civil y brindis íntimo en ${EVENT_DETAILS.venue.name}. Mapa: ${EVENT_DETAILS.venue.mapsUrl}`,
+      description: `Ceremonia civil 6:00 p. m. · Icebreaker 7:00 p. m.: Un momento para convivir, brindar y disfrutar juntos antes del gran día en ${EVENT_DETAILS.venue.name}. Mapa: ${EVENT_DETAILS.venue.mapsUrl}`,
     });
   }
 

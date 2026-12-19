@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { EVENT_DETAILS } from '../../config/eventDetails';
-import { MonogramMG } from './MonogramMG';
+import waxSealImg from '../../assets/images/wax-seal-burgundy.webp';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -15,20 +15,15 @@ export const HeroSection: React.FC = () => {
   const heroPhotoAsset = getEditorialAsset('heroCoupleBw');
   const heroPhotoSrc = !photoFailed ? heroPhotoAsset.resolvedSrc : null;
 
-  const isParticipation =
-    guest.tipoInvitacion === 'participacion' || guest.pasesAsignados === 0;
-  const pasesAsignados = guest.pasesAsignados;
-  const pasesTexto = isParticipation
-    ? 'Participación de boda'
-    : pasesAsignados === 1
-      ? '1 pase reservado'
-      : `${pasesAsignados} pases reservados`;
-
   // Blindaje estricto de textos por Tier (Zero Information Leak)
-  const dateHeaderLabel =
-    guest.tier === 'A'
-      ? 'Fin de semana de celebración — 16 y 17 de Julio, 2027'
-      : 'Nuestra Boda — Sábado 17 de Julio, 2027';
+  const dateEyebrow =
+    guest.tier === 'A' ? 'Fin de semana de celebración' : 'Nuestra boda';
+  const dateDisplay =
+    guest.tier === 'A' ? '16 y 17 de julio de 2027' : '17 de julio de 2027';
+
+  const guestRecipientName = isIdentifiedGuest
+    ? guest.nombreMostrar
+    : 'Nuestros queridos invitados';
 
   return (
     <section
@@ -59,11 +54,11 @@ export const HeroSection: React.FC = () => {
         {/* Velos degradados suaves únicamente en bordes superior/inferior en móvil para contraste WCAG AA (>= 7:1) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none md:hidden absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#1A1311]/75 via-[#1A1311]/30 to-transparent"
+          className="pointer-events-none md:hidden absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#1A1311]/85 via-[#1A1311]/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-[#1A1311]/90 via-[#1A1311]/55 to-transparent"
+          className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#1A1311]/90 via-[#1A1311]/70 to-transparent"
         />
       </div>
 
@@ -75,76 +70,75 @@ export const HeroSection: React.FC = () => {
           duration: prefersReducedMotion ? 0 : 0.75,
           ease: EDITORIAL_EASE,
         }}
-        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-16 pb-10 md:px-12 lg:px-16 md:py-20 text-center"
+        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-20 pb-10 md:px-12 lg:px-16 md:py-16 text-center"
       >
-        {/* Encabezado Superior Discreto */}
+        {/* 1. Sello Desktop y Frase de Apertura */}
         <div className="flex flex-col items-center md:mb-6">
           <div className="hidden md:flex mb-6">
-            <MonogramMG
-              variant="burgundy-seal"
-              className="w-16 h-16 md:w-20 md:h-20"
-              decorative={false}
-              label="Monograma de boda M y G"
+            <img
+              src={waxSealImg}
+              alt=""
+              aria-hidden="true"
+              width={337}
+              height={337}
+              decoding="async"
+              data-testid="hero-wax-seal"
+              className="w-[82px] h-[82px] sm:w-[96px] sm:h-[96px] object-contain select-none pointer-events-none editorial-wax-seal-on-paper"
             />
           </div>
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] text-cream/95 md:text-mocha md:editorial-letterpress font-sans font-medium max-w-xs leading-relaxed">
-            Con la bendición de nuestras familias
+          <p
+            data-testid="hero-welcome-quote"
+            className="font-display italic text-lg sm:text-[1.25rem] text-cream md:text-mocha tracking-normal leading-[1.6] max-w-md text-pretty drop-shadow-[0_1px_6px_rgba(20,14,12,0.55)] md:drop-shadow-none"
+          >
+            {EVENT_DETAILS.protocol.welcomeQuote}
           </p>
           <span
             aria-hidden="true"
-            className="hidden md:block mt-6 w-px h-9 editorial-debossed-rule-y"
+            className="hidden md:block mt-6 w-px h-8 editorial-debossed-rule-y"
           />
         </div>
 
-        {/* Composición Central / Inferior de Nombres, Fecha Blindada y Dedicatoria */}
+        {/* 2. Nombres, 3. Fecha Blindada por Tier y 4. Dedicatoria Personalizada */}
         <div className="w-full max-w-md flex flex-col items-center">
           <h1
             id="hero-couple-names"
-            className="font-script text-[3.5rem] leading-[1.04] sm:text-7xl lg:text-[5.25rem] text-cream md:text-espresso font-normal tracking-normal drop-shadow-[0_2px_10px_rgba(20,14,12,0.45)] md:drop-shadow-none md:editorial-engraving"
+            aria-label="Montserrat y Gerardo"
+            className="font-script text-[3.5rem] leading-[1.06] sm:text-[4.25rem] lg:text-[4.75rem] xl:text-[5.25rem] text-cream md:text-espresso font-normal tracking-normal drop-shadow-[0_2px_10px_rgba(20,14,12,0.45)] md:drop-shadow-none md:editorial-engraving"
           >
-            <span className="block sm:inline">Montse</span>
+            <span className="block">Montserrat</span>{' '}
             <span
               aria-hidden="true"
-              className="block sm:inline font-script text-cream/95 md:text-burgundy text-4xl sm:text-5xl lg:text-6xl my-0.5 sm:my-0 sm:mx-3.5"
+              className="block font-script text-cream/95 md:text-burgundy text-[2.25rem] sm:text-[2.75rem] lg:text-[3.25rem] leading-none my-1"
             >
               &amp;
-            </span>
-            <span className="sr-only"> y </span>
-            <span className="block sm:inline">Gerardo</span>
+            </span>{' '}
+            <span className="block">Gerardo</span>
           </h1>
 
-          {/* Fecha Blindada Estrictamente por Tier */}
-          <div className="mt-6 md:mt-8 w-full max-w-sm border-y border-cream/35 md:border-divider py-3.5 px-2">
-            <p
-              data-testid="hero-tier-date"
-              className="font-display text-base sm:text-lg lg:text-xl text-cream md:text-espresso md:editorial-letterpress tracking-[0.06em] font-medium leading-snug"
-            >
-              {dateHeaderLabel}
+          {/* Bloque de Fecha Blindado Estrictamente por Tier */}
+          <div
+            data-testid="hero-tier-date"
+            className="mt-5 md:mt-7 w-full max-w-sm border-y border-cream/40 md:border-divider py-3.5 px-2"
+          >
+            <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.2em] text-cream/95 md:text-olive md:editorial-letterpress font-sans font-semibold leading-snug">
+              {dateEyebrow}
+            </p>
+            <p className="mt-1.5 font-display text-xl sm:text-[1.375rem] text-cream md:text-espresso md:editorial-letterpress tracking-[0.04em] font-medium leading-snug text-balance">
+              {dateDisplay}
             </p>
           </div>
 
-          {/* Dedicatoria de Bienvenida Real y Saludo Personalizado (sin badges SaaS) */}
-          <div className="mt-5 md:mt-7 space-y-3.5 max-w-sm">
-            <p
-              data-testid="hero-welcome-quote"
-              className="font-display italic text-sm sm:text-base text-cream/95 md:text-mocha tracking-wide leading-relaxed"
-            >
-              “{EVENT_DETAILS.protocol.welcomeQuote}”
+          {/* Dedicatoria Personalizada al Invitado (sin conteo de pases en portada) */}
+          <div
+            data-testid="hero-guest-dedication"
+            className="mt-5 md:mt-7 max-w-md space-y-1"
+          >
+            <p className="font-sans text-[0.9375rem] sm:text-base text-cream/95 md:text-mocha tracking-normal leading-[1.6]">
+              Con especial cariño para:
             </p>
-
-            {isIdentifiedGuest && (
-              <div className="pt-2 border-t border-cream/25 md:border-divider/80 space-y-1">
-                <p className="font-sans text-xs sm:text-sm text-cream/90 md:text-mocha tracking-wide leading-relaxed">
-                  Con especial cariño para{' '}
-                  <strong className="font-medium text-cream md:text-espresso">
-                    {guest.nombreMostrar}
-                  </strong>
-                </p>
-                <p className="text-[11px] uppercase tracking-[0.26em] text-cream/90 md:text-olive font-sans font-medium">
-                  {pasesTexto}
-                </p>
-              </div>
-            )}
+            <p className="font-display text-[1.45rem] sm:text-[1.65rem] text-cream md:text-espresso md:editorial-letterpress font-medium leading-snug text-balance">
+              {guestRecipientName}
+            </p>
           </div>
 
           {/* Invitación Sutil al Scroll */}
@@ -154,14 +148,14 @@ export const HeroSection: React.FC = () => {
                 ? '#dedicatoria'
                 : '#bendicion'
             }
-            className="mt-8 md:mt-12 group inline-flex flex-col items-center gap-2.5 text-cream/90 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
+            className="mt-7 md:mt-10 group inline-flex flex-col items-center justify-center min-h-[44px] gap-2.5 text-cream/95 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
           >
-            <span className="text-[10px] uppercase tracking-[0.32em] font-sans font-medium">
+            <span className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.24em] font-sans font-medium">
               Deslizar
             </span>
             <span
               aria-hidden="true"
-              className="w-px h-8 bg-gradient-to-b from-cream/85 md:from-mocha/75 to-transparent group-hover:from-cream md:group-hover:from-burgundy transition-colors"
+              className="w-px h-8 bg-gradient-to-b from-cream/90 md:from-mocha/80 to-transparent group-hover:from-cream md:group-hover:from-burgundy transition-colors"
             />
           </a>
         </div>

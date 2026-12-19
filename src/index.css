@@ -13,17 +13,20 @@
   --border-subtle: #D8CEBC;
   --border-divider: #D8CEBC;
 
-  /* Tipografía sobre Papel Crema */
+  /* Tipografía sobre Papel Crema (contraste reforzado WCAG AA/AAA >= 6.6:1) */
   --text-primary: #2D231E;
   --text-espresso: #2D231E;
-  --text-secondary: #5C4D44;
-  --text-mocha: #5C4D44;
-  --text-muted: #78685E;
+  --text-secondary: #4A3D35;
+  --text-mocha: #4A3D35;
+  --text-muted: #5E4F46;
 
   /* Protagonistas del Moodboard: Deep Burgundy & Olive Green */
   --accent-burgundy: #4F141C;
   --accent-burgundy-hover: #3E0E15;
   --accent-olive: #3C4224;
+  --surface-parchment: #EAE2D3;
+  --surface-olive-deep: #3D4433;
+  --accent-antique-gold: #E6D2A2;
   --surface-olive-envelope: #555F36;
   --surface-olive-envelope-dark: #454E2B;
   --swatch-sage: #7A8463;
@@ -34,11 +37,14 @@
   --bg-card-rgb: 250 247 241;
   --border-divider-rgb: 216 206 188;
   --text-espresso-rgb: 45 35 30;
-  --text-mocha-rgb: 92 77 68;
-  --text-muted-rgb: 120 104 94;
+  --text-mocha-rgb: 74 61 53;
+  --text-muted-rgb: 94 79 70;
   --accent-burgundy-rgb: 79 20 28;
   --accent-burgundy-hover-rgb: 62 14 21;
   --accent-olive-rgb: 60 66 36;
+  --surface-parchment-rgb: 234 226 211;
+  --surface-olive-deep-rgb: 61 68 51;
+  --accent-antique-gold-rgb: 230 210 162;
   --surface-olive-envelope-rgb: 85 95 54;
   --surface-olive-envelope-dark-rgb: 69 78 43;
   --swatch-sage-rgb: 122 132 99;
@@ -84,6 +90,7 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    line-height: 1.65;
     overflow-x: hidden;
   }
 
@@ -107,6 +114,46 @@
     background-image: url('./assets/images/cotton-paper-tile.webp');
     background-repeat: repeat;
     background-size: 420px 420px;
+  }
+
+  /* Banda full-bleed Pergamino Cálido Suave (~#EAE2D3) con fibra real de algodón en multiply */
+  .editorial-parchment-band {
+    background-color: #F7F4ED;
+    background-image: url('./assets/images/cotton-paper-tile.webp');
+    background-repeat: repeat;
+    background-size: 420px 420px;
+    background-blend-mode: multiply;
+    border-top: 1px solid rgba(196, 184, 164, 0.65);
+    border-bottom: 1px solid rgba(196, 184, 164, 0.65);
+  }
+
+  /* Banda full-bleed Verde Oliva Profundo (~#3D4433) con fibra real de algodón en eco al sobre C00 */
+  .editorial-olive-band {
+    background-color: #414836;
+    background-image: url('./assets/images/cotton-paper-tile.webp');
+    background-repeat: repeat;
+    background-size: 420px 420px;
+    background-blend-mode: multiply;
+    border-top: 1px solid rgba(230, 210, 162, 0.28);
+    border-bottom: 1px solid rgba(230, 210, 162, 0.28);
+  }
+
+  .editorial-olive-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        ellipse at 50% 0% var(--in-oklab),
+        rgba(242, 236, 225, 0.06) 0%,
+        transparent 62%
+      ),
+      url('./assets/images/cotton-paper-tile.webp');
+    background-repeat: no-repeat, repeat;
+    background-size: 100% 100%, 420px 420px;
+    mix-blend-mode: soft-light;
+    opacity: 0.28;
   }
 
   /* Letterpress (bajorrelieve hundido) en tipografía serif, subtítulos y etiquetas sobre crema */
@@ -193,7 +240,54 @@
       inset 0 1px 0 rgba(250, 247, 241, 0.9);
   }
 
-  /* Escenario 3D anti-flicker (Safari iOS y Chrome) para sobre de 4 solapas C00 */
+  /* Fondo exterior verde oliva profundo mate con viñeta sutil para escritorio (C00) */
+  .editorial-envelope-olive-backdrop {
+    background-color: #4B533A;
+    background-image: radial-gradient(
+      ellipse at 50% 48% var(--in-oklab),
+      rgba(96, 104, 76, 0.22) 0%,
+      rgba(75, 83, 58, 0.08) 54%,
+      rgba(30, 35, 21, 0.44) 100%
+    );
+  }
+
+  /* Escenario cover full-bleed 1920×1229 sin barras laterales en cualquier proporción */
+  .editorial-envelope-cover-stage {
+    width: max(100vw, calc(100dvh * 1920 / 1229));
+    height: max(100dvh, calc(100vw * 1229 / 1920));
+    flex-shrink: 0;
+  }
+
+  /* Refuerzo táctil sutil de fibra de papel algodón en monitores amplios (sin oscurecer el oliva) */
+  .editorial-envelope-desktop-tooth {
+    background-image: url('./assets/images/cotton-paper-tile.webp');
+    background-repeat: repeat;
+    background-size: 320px 320px;
+    mix-blend-mode: soft-light;
+    opacity: 0.06;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  @media (min-width: 768px) {
+    .editorial-envelope-desktop-tooth {
+      opacity: 0.14;
+    }
+  }
+
+  .editorial-envelope-tooth-lower {
+    -webkit-mask-image: url('./assets/images/envelope-lower-body.webp');
+    mask-image: url('./assets/images/envelope-lower-body.webp');
+  }
+
+  .editorial-envelope-tooth-top {
+    -webkit-mask-image: url('./assets/images/envelope-top-flap.webp');
+    mask-image: url('./assets/images/envelope-top-flap.webp');
+  }
+
+  /* Escenario 3D anti-flicker (Safari iOS y Chrome) para sobre fotográfico C00 */
   .editorial-envelope-stage {
     perspective: 1400px;
     -webkit-perspective: 1400px;
@@ -212,150 +306,86 @@
     transform: rotateX(0deg) translateZ(1px);
   }
 
+  /* Alineación exacta del forro crema (misma silueta 2:3 que la solapa frontal) al girar rotateX(180deg) */
   .editorial-envelope-face-back {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    transform: rotateX(180deg) translateZ(1px);
+    transform: rotateY(180deg) translateZ(1px);
   }
 
-  /* Papel algodón verde oliva mate con variación tonal sutil por solapa (luz superior) */
-  .editorial-olive-paper-top {
-    background-color: #525A40;
-    background-image: linear-gradient(
-      180deg var(--in-oklab),
-      #596247 0%,
-      #525A40 58%,
-      #4A5239 100%
-    );
-  }
-
-  .editorial-olive-paper-left {
-    background-color: #4D553C;
-    background-image: linear-gradient(
-      108deg var(--in-oklab),
-      #535C41 0%,
-      #4C543B 62%,
-      #444C34 100%
-    );
-  }
-
-  .editorial-olive-paper-right {
-    background-color: #4B533A;
-    background-image: linear-gradient(
-      252deg var(--in-oklab),
-      #51593F 0%,
-      #4A5239 62%,
-      #424A32 100%
-    );
-  }
-
-  .editorial-olive-paper-bottom {
-    background-color: #4A5239;
-    background-image: linear-gradient(
-      0deg var(--in-oklab),
-      #434B33 0%,
-      #4A5239 52%,
-      #51593F 100%
-    );
-  }
-
-  /* Grano fino de papel algodón artesanal en CSS puro sobre el papel oliva mate */
-  .editorial-olive-paper-grain {
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.52'/%3E%3C/svg%3E"),
-      radial-gradient(rgba(232, 238, 214, 0.04) 0.75px, transparent 0.75px),
-      radial-gradient(rgba(22, 27, 15, 0.06) 0.75px, transparent 0.75px);
-    background-size: 180px 180px, 19px 19px, 13px 13px;
-    background-position: 0 0, 0 0, 6px 6px;
-    mix-blend-mode: soft-light;
-    opacity: 0.42;
-  }
-
-  /* Forro interior en papel algodón crema cálido (#F2ECE1) en cara trasera de solapa superior */
-  .editorial-envelope-lining-cream {
-    background-color: #F2ECE1;
-    background-image:
-      linear-gradient(
-        0deg var(--in-oklab),
-        rgba(45, 35, 30, 0.14) 0%,
-        rgba(242, 236, 225, 0.04) 22%,
-        rgba(250, 247, 241, 0.24) 100%
-      ),
-      url('./assets/images/cotton-paper-tile.webp');
-    background-repeat: no-repeat, repeat;
-    background-size: 100% 100%, 420px 420px;
-  }
-
-  /* Geometría de 4 solapas diagonales con clip-path y sombras proyectadas en wrappers */
-  .editorial-envelope-flap-left-wrap {
-    filter:
-      drop-shadow(4px 0 10px rgba(18, 22, 11, 0.34))
-      drop-shadow(1px 0 2px rgba(18, 22, 11, 0.22));
-  }
-
-  .editorial-envelope-flap-left {
-    clip-path: polygon(0 0, 52% 50%, 0 100%);
-  }
-
-  .editorial-envelope-flap-right-wrap {
-    filter:
-      drop-shadow(-4px 0 10px rgba(18, 22, 11, 0.36))
-      drop-shadow(-1px 0 2px rgba(18, 22, 11, 0.22));
-  }
-
-  .editorial-envelope-flap-right {
-    clip-path: polygon(100% 0, 48% 50%, 100% 100%);
-  }
-
-  .editorial-envelope-flap-bottom-wrap {
-    filter:
-      drop-shadow(0 -8px 16px rgba(18, 22, 11, 0.4))
-      drop-shadow(0 -2px 4px rgba(18, 22, 11, 0.24));
-  }
-
-  .editorial-envelope-flap-bottom {
-    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
-  }
-
-  .editorial-envelope-flap-top-wrap {
-    filter:
-      drop-shadow(0 12px 22px rgba(16, 20, 9, 0.46))
-      drop-shadow(0 3px 6px rgba(16, 20, 9, 0.28));
-  }
-
-  .editorial-envelope-flap-top {
-    clip-path: polygon(0 0, 100% 0, 50% 53%);
-  }
-
-  .editorial-envelope-flap-back-wrap {
-    filter: drop-shadow(0 -6px 14px rgba(20, 24, 12, 0.22));
-  }
-
-  .editorial-envelope-flap-top-back {
-    clip-path: polygon(0 100%, 100% 100%, 50% 47%);
-  }
-
-  /* Tipografía letterpress sutil en crema papel algodón sobre la solapa superior oliva */
+  /* Tipografía letterpress limpia en crema papel algodón sobre la solapa superior fotográfica */
   .editorial-envelope-letterpress {
-    color: rgba(242, 236, 225, 0.92);
+    color: rgba(242, 236, 225, 0.94);
     text-shadow:
-      0 1px 2px rgba(22, 27, 15, 0.36),
-      0 -0.5px 0 rgba(232, 238, 214, 0.14);
+      0 1px 2px rgba(22, 27, 15, 0.42),
+      0 -0.5px 0 rgba(235, 240, 216, 0.16);
   }
 
-  /* Sombra de contacto orgánica realista del sello de lacre borgoña sobre el papel oliva */
-  .editorial-organic-wax-seal {
+  /* Sombra de contacto limpia y sutil en el sello (gira solidaria con la solapa superior) */
+  .editorial-real-wax-seal-shadow {
     filter:
-      drop-shadow(0 11px 18px rgba(18, 8, 10, 0.52))
-      drop-shadow(0 3px 5px rgba(18, 8, 10, 0.38));
+      drop-shadow(0 4px 7px rgba(15, 20, 9, 0.34))
+      drop-shadow(0 10px 16px rgba(15, 20, 9, 0.18));
     transition: filter 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .group:hover .editorial-organic-wax-seal,
-  .group:focus-visible .editorial-organic-wax-seal {
+  .group:hover .editorial-real-wax-seal-shadow,
+  .group:focus-visible .editorial-real-wax-seal-shadow {
     filter:
-      drop-shadow(0 14px 22px rgba(18, 8, 10, 0.58))
-      drop-shadow(0 4px 7px rgba(18, 8, 10, 0.42));
+      drop-shadow(0 6px 10px rgba(15, 20, 9, 0.38))
+      drop-shadow(0 13px 20px rgba(15, 20, 9, 0.22));
+  }
+
+  /* Sombra cálida de contacto para el sello de lacre sobre papel algodón crema (#F2ECE1) */
+  .editorial-wax-seal-on-paper {
+    filter:
+      drop-shadow(0 4px 8px rgba(45, 35, 30, 0.24))
+      drop-shadow(0 10px 18px rgba(45, 35, 30, 0.12));
+  }
+
+  /* Sombra calibrada y micro-separación para el sello de lacre sobre banda oscura Deep Burgundy (#4F141C) */
+  .editorial-wax-seal-on-dark {
+    filter:
+      drop-shadow(0 -1px 2px rgba(242, 236, 225, 0.14))
+      drop-shadow(0 5px 10px rgba(18, 4, 7, 0.56))
+      drop-shadow(0 12px 22px rgba(18, 4, 7, 0.38));
+  }
+
+  /* Muestras circulares de color táctiles (papel algodón teñido / lino mate, 0 KB extra) */
+  .editorial-swatch-tactile {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    forced-color-adjust: none;
+    box-shadow:
+      inset 0 1px 2px rgba(26, 18, 14, 0.24),
+      inset 0 -1px 1px rgba(255, 248, 238, 0.22),
+      0 1px 2px rgba(45, 35, 30, 0.14);
+  }
+
+  .editorial-swatch-tactile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url('./assets/images/cotton-paper-tile.webp');
+    background-size: 130px 130px;
+    background-repeat: repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.62;
+  }
+
+  .editorial-swatch-tactile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle at 32% 28% var(--in-oklab),
+      rgba(255, 250, 240, 0.14) 0%,
+      rgba(255, 250, 240, 0) 58%,
+      rgba(25, 18, 14, 0.16) 100%
+    );
   }
 
   /* Textura sutil de seda/lino para muestras de tela en Dress Code */
@@ -491,6 +521,29 @@
       background-image: none;
     }
 
+    .editorial-parchment-band,
+    .editorial-olive-band {
+      background-image: none;
+      background-blend-mode: normal;
+      background-color: Canvas;
+      color: CanvasText;
+      border-color: CanvasText;
+    }
+
+    .editorial-olive-band::before {
+      display: none;
+    }
+
+    .editorial-swatch-tactile {
+      box-shadow: none;
+      border: 1px solid CanvasText;
+    }
+
+    .editorial-swatch-tactile::before,
+    .editorial-swatch-tactile::after {
+      display: none;
+    }
+
     .editorial-letterpress,
     .editorial-engraving {
       text-shadow: none;
@@ -511,25 +564,18 @@
       filter: none;
     }
 
-    .editorial-olive-paper-top,
-    .editorial-olive-paper-left,
-    .editorial-olive-paper-right,
-    .editorial-olive-paper-bottom,
-    .editorial-envelope-lining-cream {
+    .editorial-envelope-olive-backdrop {
       background-image: none;
       background-color: Canvas;
     }
 
-    .editorial-olive-paper-grain {
+    .editorial-envelope-desktop-tooth {
       display: none;
     }
 
-    .editorial-envelope-flap-left-wrap,
-    .editorial-envelope-flap-right-wrap,
-    .editorial-envelope-flap-bottom-wrap,
-    .editorial-envelope-flap-top-wrap,
-    .editorial-envelope-flap-back-wrap,
-    .editorial-organic-wax-seal {
+    .editorial-real-wax-seal-shadow,
+    .editorial-wax-seal-on-paper,
+    .editorial-wax-seal-on-dark {
       filter: none;
     }
 

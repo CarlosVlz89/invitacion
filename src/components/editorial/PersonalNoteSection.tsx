@@ -35,8 +35,8 @@ export const PersonalNoteSection: React.FC = () => {
         }}
         className="w-full border-y border-divider py-10 sm:py-12 px-4 sm:px-10 flex flex-col items-center text-center"
       >
-        <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
-          Para {guest.nombreMostrar}
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
+          Nota personal
         </p>
 
         <div
@@ -44,11 +44,11 @@ export const PersonalNoteSection: React.FC = () => {
           className="my-5 w-10 h-px editorial-debossed-rule-x"
         />
 
-        <blockquote className="max-w-xl font-display italic text-xl sm:text-2xl text-espresso editorial-letterpress font-normal leading-relaxed whitespace-pre-line">
+        <blockquote className="max-w-xl font-display italic text-[1.375rem] sm:text-[1.625rem] text-espresso editorial-letterpress font-normal leading-[1.65] text-pretty whitespace-pre-line">
           “{personalNote}”
         </blockquote>
 
-        <p className="mt-6 font-display italic text-base sm:text-lg text-mocha editorial-letterpress tracking-wide">
+        <p className="mt-6 font-display italic text-lg sm:text-xl text-mocha editorial-letterpress tracking-normal">
           — Montse &amp; Gerardo
         </p>
       </motion.div>

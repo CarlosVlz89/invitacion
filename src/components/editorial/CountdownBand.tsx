@@ -52,13 +52,13 @@ export const CountdownBand: React.FC = () => {
         }}
         className="w-full flex flex-col items-center"
       >
-        <p className="text-[11px] uppercase tracking-[0.34em] text-cream/85 font-sans font-medium">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.26em] text-cream/90 font-sans font-medium">
           Cuenta Regresiva
         </p>
 
         <h2
           id="countdown-heading"
-          className="mt-3 font-display text-3xl sm:text-4xl md:text-[2.75rem] text-cream font-normal tracking-[0.04em]"
+          className="mt-3 font-display text-[2.25rem] sm:text-[2.75rem] md:text-[3rem] text-cream font-normal tracking-[0.04em]"
         >
           Faltan
         </h2>
@@ -72,12 +72,12 @@ export const CountdownBand: React.FC = () => {
           {units.map((unit) => (
             <div
               key={unit.label}
-              className="flex flex-col items-center justify-center px-1.5 sm:px-4"
+              className="flex flex-col items-center justify-center px-1 sm:px-4"
             >
-              <span className="font-display tabular-nums text-3xl sm:text-5xl md:text-[3.4rem] leading-none font-normal tracking-wide editorial-foil-gold">
+              <span className="font-display tabular-nums text-[2.25rem] sm:text-5xl md:text-[3.5rem] leading-none font-normal tracking-wide editorial-foil-gold">
                 {String(unit.value).padStart(2, '0')}
               </span>
-              <span className="mt-2.5 text-[9px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-cream/85 font-sans font-light">
+              <span className="mt-2.5 text-xs sm:text-[0.8125rem] uppercase tracking-[0.06em] sm:tracking-[0.2em] text-cream/90 font-sans font-normal">
                 {unit.label}
               </span>
             </div>
@@ -94,7 +94,7 @@ export const CountdownBand: React.FC = () => {
           <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E6D2A2]/55 to-[#E6D2A2]/75" />
         </div>
 
-        <p className="max-w-md font-sans text-xs sm:text-sm text-cream/90 tracking-wide leading-relaxed font-light">
+        <p className="max-w-md font-sans text-base sm:text-[1.0625rem] text-cream/95 tracking-normal leading-[1.7] font-normal text-pretty">
           {emotiveSubtitle}
         </p>
 

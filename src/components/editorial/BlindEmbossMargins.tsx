@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { getEditorialAsset } from '../../config/editorialAssets';
 
-export const BlindEmbossMargins: React.FC = () => {
+export interface BlindEmbossMarginsProps {
+  surface?: 'cream' | 'parchment';
+}
+
+export const BlindEmbossMargins: React.FC<BlindEmbossMarginsProps> = ({
+  surface = 'cream',
+}) => {
   const [imageFailed, setImageFailed] = useState(false);
   const embossAsset = getEditorialAsset('botanicalEmbossBranch');
   const embossSrc = !imageFailed ? embossAsset.resolvedSrc : null;
@@ -9,6 +15,11 @@ export const BlindEmbossMargins: React.FC = () => {
   if (!embossSrc) {
     return null;
   }
+
+  const surfaceBlendClass =
+    surface === 'parchment'
+      ? 'mix-blend-multiply opacity-55 md:opacity-65'
+      : 'opacity-70 md:opacity-85';
 
   return (
     <div
@@ -24,7 +35,7 @@ export const BlindEmbossMargins: React.FC = () => {
         loading="lazy"
         decoding="async"
         onError={() => setImageFailed(true)}
-        className="pointer-events-none select-none absolute left-0 top-6 md:top-1/2 md:-translate-y-1/2 w-20 sm:w-32 md:w-44 h-auto opacity-70 md:opacity-85"
+        className={`pointer-events-none select-none absolute left-0 top-6 md:top-1/2 md:-translate-y-1/2 w-20 sm:w-32 md:w-44 h-auto ${surfaceBlendClass}`}
       />
       <img
         src={embossSrc}
@@ -35,7 +46,7 @@ export const BlindEmbossMargins: React.FC = () => {
         loading="lazy"
         decoding="async"
         onError={() => setImageFailed(true)}
-        className="pointer-events-none select-none absolute right-0 top-6 md:top-1/2 md:-translate-y-1/2 w-20 sm:w-32 md:w-44 h-auto -scale-x-100 opacity-70 md:opacity-85"
+        className={`pointer-events-none select-none absolute right-0 top-6 md:top-1/2 md:-translate-y-1/2 w-20 sm:w-32 md:w-44 h-auto -scale-x-100 ${surfaceBlendClass}`}
       />
     </div>
   );

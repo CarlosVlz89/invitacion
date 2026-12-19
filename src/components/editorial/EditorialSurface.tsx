@@ -6,6 +6,8 @@ import {
 
 export type EditorialSurfaceVariant =
   | 'paper-ivory'
+  | 'parchment'
+  | 'olive-deep'
   | 'relief-dark'
   | 'letterpress-card';
 
@@ -43,6 +45,10 @@ export const EditorialSurface: React.FC<EditorialSurfaceProps> = ({
   const variantContainerClasses: Record<EditorialSurfaceVariant, string> = {
     'paper-ivory':
       'relative bg-cream editorial-cotton-paper text-espresso border-y border-divider/80 overflow-hidden isolate',
+    parchment:
+      'relative editorial-parchment-band text-espresso overflow-hidden isolate',
+    'olive-deep':
+      'relative editorial-olive-band text-cream overflow-hidden isolate',
     'relief-dark':
       'relative bg-burgundy text-cream border-y border-cream/20 overflow-hidden isolate',
     'letterpress-card':

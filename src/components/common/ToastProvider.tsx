@@ -219,7 +219,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
                     <Info className="w-3.5 h-3.5 text-cream" />
                   )}
                 </span>
-                <p className="font-sans text-xs sm:text-[13px] tracking-wide leading-snug text-cream">
+                <p className="font-sans text-[0.9375rem] tracking-normal leading-snug text-cream">
                   {toast.message}
                 </p>
               </div>

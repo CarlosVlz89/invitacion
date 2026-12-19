@@ -10,7 +10,7 @@ import { ParentsTributeSection } from './components/editorial/ParentsTributeSect
 import { CountdownBand } from './components/editorial/CountdownBand';
 import { EditorialSurface } from './components/editorial/EditorialSurface';
 import { EditorialPhotoDivider } from './components/editorial/EditorialPhotoDivider';
-import { MonogramMG } from './components/editorial/MonogramMG';
+import waxSealImg from './assets/images/wax-seal-burgundy.webp';
 import { VenueSection } from './components/logistics/VenueSection';
 import { ItinerarySection } from './components/itinerary/ItinerarySection';
 import { DressCodeSection } from './components/dresscode/DressCodeSection';
@@ -51,13 +51,13 @@ const EditorialExperience: React.FC = () => {
           className="w-full bg-card/95 border-b border-divider/85 px-4 pt-20 pb-3.5"
         >
           <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left">
-            <p className="font-sans text-xs text-moka tracking-wide">
+            <p className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-wide leading-relaxed">
               No logramos identificar tu código de enlace. Estás viendo la invitación general.
             </p>
             <button
               type="button"
               onClick={() => setIsLookupModalOpen(true)}
-              className="shrink-0 inline-flex items-center justify-center min-h-[44px] border-b border-burgundy/60 pb-0.5 text-burgundy hover:border-espresso hover:text-espresso transition-colors text-[11px] uppercase tracking-[0.22em] font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
+              className="shrink-0 inline-flex items-center justify-center min-h-[44px] border-b border-burgundy/70 pb-0.5 text-burgundy hover:border-espresso hover:text-espresso transition-colors text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
             >
               Ingresar mi código
             </button>
@@ -89,15 +89,21 @@ const EditorialExperience: React.FC = () => {
           className="w-full border-b-0"
           contentClassName="py-14 px-4 text-center flex flex-col items-center"
         >
-          <MonogramMG
-            className="w-16 h-16 mb-3"
-            variant="foil-gold"
-            decorative
+          <img
+            src={waxSealImg}
+            alt=""
+            aria-hidden="true"
+            width={337}
+            height={337}
+            loading="lazy"
+            decoding="async"
+            data-testid="footer-wax-seal"
+            className="w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] mb-3 object-contain select-none pointer-events-none editorial-wax-seal-on-dark"
           />
-          <p className="font-script text-4xl text-cream leading-none">
+          <p className="font-script text-[2.75rem] sm:text-5xl text-cream leading-none">
             Montse &amp; Gerardo
           </p>
-          <p className="mt-3 text-[11px] uppercase tracking-[0.28em] text-cream/85 font-sans">
+          <p className="mt-3.5 text-sm sm:text-[0.9375rem] uppercase tracking-[0.2em] text-cream/92 font-sans font-medium">
             {footerDateLabel}
           </p>
         </EditorialSurface>

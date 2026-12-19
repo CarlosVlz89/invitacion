@@ -11,18 +11,18 @@ interface ParentColumnProps {
 
 const ParentColumn: React.FC<ParentColumnProps> = ({ group }) => (
   <div className="py-8 md:py-10 px-4 sm:px-8 flex flex-col items-center text-center">
-    <h3 className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+    <h3 className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
       {group.label}
     </h3>
 
-    <ul className="mt-5 space-y-3.5">
+    <ul className="mt-5 space-y-4">
       {group.members.map((person) => (
         <li key={person.name} className="flex flex-col items-center">
-          <span className="font-display text-xl sm:text-[1.4rem] text-espresso editorial-letterpress font-normal leading-snug">
+          <span className="font-display text-[1.45rem] sm:text-[1.65rem] text-espresso editorial-letterpress font-normal leading-snug">
             {person.name}
           </span>
           {person.memorialNote && (
-            <p className="mt-1 font-display italic text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+            <p className="mt-1.5 font-display italic text-[1.0625rem] sm:text-lg text-mocha tracking-normal leading-[1.6]">
               {person.memorialNote}
             </p>
           )}
@@ -55,11 +55,11 @@ export const ParentsTributeSection: React.FC = () => {
         className="flex flex-col items-center text-center"
         data-testid="parents-tribute-section"
       >
-        <p className="text-xs uppercase tracking-[0.24em] text-mocha editorial-letterpress font-sans font-medium">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-mocha editorial-letterpress font-sans font-medium">
           Nuestras Familias
         </p>
 
-        <h2 className="mt-4 font-display text-2xl sm:text-3xl md:text-[2.15rem] text-espresso editorial-letterpress font-normal leading-snug max-w-xl">
+        <h2 className="mt-4 font-display text-[1.75rem] sm:text-[2.125rem] md:text-[2.375rem] text-espresso editorial-letterpress font-normal leading-snug text-balance max-w-xl">
           {protocol.blessingHeading}
         </h2>
 
@@ -76,14 +76,14 @@ export const ParentsTributeSection: React.FC = () => {
         {/* Padrinos: se omite completamente del DOM mientras permanezca vacío */}
         {protocol.godparents.length > 0 && (
           <div className="mt-10 flex flex-col items-center text-center">
-            <h3 className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+            <h3 className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
               Nuestros Padrinos
             </h3>
-            <ul className="mt-4 space-y-2">
+            <ul className="mt-4 space-y-2.5">
               {protocol.godparents.map((person) => (
                 <li
                   key={person.name}
-                  className="font-display text-xl text-espresso editorial-letterpress font-normal"
+                  className="font-display text-[1.45rem] sm:text-[1.65rem] text-espresso editorial-letterpress font-normal leading-snug"
                 >
                   {person.name}
                 </li>

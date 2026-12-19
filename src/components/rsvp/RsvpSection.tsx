@@ -369,10 +369,10 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
               className="flex flex-col items-center text-center space-y-6"
             >
               <div className="flex flex-col items-center">
-                <p className="text-xs uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+                <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
                   Con Especial Cariño
                 </p>
-                <h2 className="mt-2 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
+                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
                   Participación de Boda
                 </h2>
                 <div
@@ -382,25 +382,25 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
               </div>
 
               <div className="w-full border-y border-divider py-5">
-                <p className="font-display text-2xl sm:text-[1.75rem] text-espresso editorial-letterpress font-normal leading-snug">
+                <p className="font-display text-[1.625rem] sm:text-[1.875rem] text-espresso editorial-letterpress font-normal leading-snug">
                   {guest.nombreMostrar}
                 </p>
               </div>
 
-              <p className="max-w-md font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+              <p className="max-w-md font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
                 Con inmensa ilusión compartimos con ustedes la noticia de nuestra
                 unión. Aunque en esta ocasión nuestra celebración será íntima, su
                 cariño, pensamiento y bendición nos acompañarán siempre en este
                 nuevo comienzo.
               </p>
 
-              <div className="w-full max-w-sm pt-2">
+              <div className="w-full max-w-md pt-2">
                 <a
                   href={buildParticipationWhatsAppUrl(guest)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="participation-whatsapp-button"
-                  className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.24em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                  className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
                 >
                   Enviar buenos deseos por WhatsApp
                 </a>
@@ -410,10 +410,10 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
             <>
               {/* Encabezado de Sección RSVP */}
               <div className="flex flex-col items-center text-center mb-8">
-                <p className="text-xs uppercase tracking-[0.28em] text-burgundy editorial-letterpress font-sans font-medium">
+                <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.24em] text-burgundy editorial-letterpress font-sans font-semibold">
                   RSVP
                 </p>
-                <h2 className="mt-2 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
+                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
                   Confirmación de Asistencia
                 </h2>
                 <div
@@ -422,7 +422,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                 />
                 <p
                   data-testid="rsvp-deadline"
-                  className="mt-4 text-xs uppercase tracking-[0.22em] text-mocha editorial-letterpress font-sans font-medium"
+                  className="mt-4 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] text-mocha editorial-letterpress font-sans font-medium"
                 >
                   {EVENT_DETAILS.rsvp.deadlineNote}
                 </p>
@@ -430,7 +430,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
 
               {isLoadingGuest ? (
                 <div className="py-10 text-center">
-                  <p className="text-xs uppercase tracking-[0.24em] text-mocha font-sans">
+                  <p className="text-[0.9375rem] uppercase tracking-[0.16em] text-mocha font-sans">
                     Cargando tu invitación…
                   </p>
                 </div>
@@ -440,17 +440,17 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                   data-testid="rsvp-generic-card"
                   className="flex flex-col items-center text-center space-y-6"
                 >
-                  <p className="max-w-md font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+                  <p className="max-w-md font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
                     Cada invitación está personalizada con los pases reservados
                     especialmente para tu familia. Ingresa tu código de
                     invitación o contáctanos para recibir tu enlace personal.
                   </p>
 
-                  <div className="w-full max-w-sm flex flex-col items-center gap-4">
+                  <div className="w-full max-w-md flex flex-col items-center gap-4">
                     <button
                       type="button"
                       onClick={onOpenLookup}
-                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.24em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
                     >
                       Ingresar mi código de invitación
                     </button>
@@ -459,7 +459,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       href={buildGuestHelpWhatsAppUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center min-h-[44px] border-b border-olive/60 pb-1 text-xs uppercase tracking-[0.2em] text-olive hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive"
+                      className="inline-flex items-center justify-center min-h-[44px] border-b border-olive/70 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-olive hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive"
                     >
                       Contactar a los novios por WhatsApp
                     </a>
@@ -473,36 +473,36 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                   className="flex flex-col items-center text-center space-y-6"
                 >
                   {optimisticView.estado === 'Confirmado' ? (
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-olive text-cream text-[11px] uppercase tracking-[0.22em] font-sans font-medium shadow-sm">
-                      <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
+                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-olive text-cream text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] font-sans font-medium shadow-sm">
+                      <CheckCircle2 aria-hidden="true" className="w-4 h-4 shrink-0" />
                       <span>Asistencia confirmada</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-divider bg-cream-deep/65 text-espresso text-[11px] uppercase tracking-[0.22em] font-sans font-medium">
+                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-divider bg-cream-deep/65 text-espresso text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] font-sans font-medium">
                       <XCircle
                         aria-hidden="true"
-                        className="w-4 h-4 text-mocha"
+                        className="w-4 h-4 shrink-0 text-mocha"
                       />
                       <span>Respuesta registrada · No podremos asistir</span>
                     </span>
                   )}
 
                   <div className="space-y-1.5">
-                    <p className="font-display text-2xl text-espresso editorial-letterpress font-medium">
+                    <p className="font-display text-[1.625rem] sm:text-[1.875rem] text-espresso editorial-letterpress font-medium leading-snug">
                       {guest.nombreMostrar}
                     </p>
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-mocha font-sans">
+                    <p className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.16em] text-mocha font-sans font-medium">
                       Clave: {guest.id_slug}
                     </p>
                   </div>
 
                   {optimisticView.estado === 'Confirmado' ? (
-                    <div className="w-full max-w-md rounded-sm border border-divider bg-cream/70 p-5 text-left space-y-3.5">
-                      <div className="flex items-center justify-between border-b border-divider/80 pb-2.5">
-                        <span className="text-[10px] uppercase tracking-[0.24em] text-mocha font-sans">
+                    <div className="w-full max-w-md rounded-sm border border-divider bg-cream/70 p-5 text-left space-y-4">
+                      <div className="flex items-center justify-between border-b border-divider/80 pb-3">
+                        <span className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-mocha font-sans font-medium">
                           Pases confirmados
                         </span>
-                        <span className="text-xs uppercase tracking-[0.18em] text-olive font-sans font-semibold tabular-nums">
+                        <span className="text-[0.9375rem] sm:text-base uppercase tracking-[0.1em] text-olive font-sans font-semibold tabular-nums">
                           {optimisticView.asistentesConfirmados} de{' '}
                           {guest.pasesAsignados}
                         </span>
@@ -510,7 +510,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
 
                       {optimisticView.nombresAcompanantes.length > 0 && (
                         <div>
-                          <p className="text-[10px] uppercase tracking-[0.24em] text-mocha font-sans mb-2">
+                          <p className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-mocha font-sans font-medium mb-2">
                             Asistentes registrados
                           </p>
                           <ul className="space-y-1.5">
@@ -518,7 +518,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                               (nombre, idx) => (
                                 <li
                                   key={`${nombre}-${idx}`}
-                                  className="font-sans text-sm text-espresso font-medium"
+                                  className="font-sans text-base sm:text-[1.0625rem] text-espresso font-medium leading-relaxed"
                                 >
                                   {nombre}
                                 </li>
@@ -528,8 +528,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         </div>
                       )}
 
-                      <div className="pt-2 border-t border-divider/70 text-xs font-sans">
-                        <span className="block text-[10px] uppercase tracking-[0.22em] text-mocha mb-1">
+                      <div className="pt-2.5 border-t border-divider/70 text-base font-sans leading-relaxed">
+                        <span className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-mocha font-medium mb-1">
                           Restricciones dietéticas
                         </span>
                         <span className="text-espresso">
@@ -540,8 +540,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       </div>
 
                       {optimisticView.cancionSugerida.length > 0 && (
-                        <div className="pt-2 border-t border-divider/70 text-xs font-sans">
-                          <span className="block text-[10px] uppercase tracking-[0.22em] text-mocha mb-1">
+                        <div className="pt-2.5 border-t border-divider/70 text-base font-sans leading-relaxed">
+                          <span className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-mocha font-medium mb-1">
                             Canción sugerida
                           </span>
                           <span className="text-espresso">
@@ -551,18 +551,18 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       )}
 
                       {optimisticView.correo.length > 0 && (
-                        <div className="pt-2 border-t border-divider/70 text-xs font-sans">
-                          <span className="block text-[10px] uppercase tracking-[0.22em] text-mocha mb-1">
+                        <div className="pt-2.5 border-t border-divider/70 text-base font-sans leading-relaxed">
+                          <span className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-mocha font-medium mb-1">
                             Correo de contacto
                           </span>
-                          <span className="text-espresso">
+                          <span className="text-espresso break-words">
                             {optimisticView.correo}
                           </span>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="max-w-md font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+                    <p className="max-w-md font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
                       Lamentamos que no puedan acompañarnos en esta ocasión.
                       Agradecemos mucho habernos avisado para cuidar cada
                       detalle de la celebración.
@@ -579,7 +579,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         type="button"
                         data-testid="download-ics-button"
                         onClick={handleDownloadIcs}
-                        className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/50 pb-1 text-xs uppercase tracking-[0.2em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                        className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/55 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.1em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
                       >
                         Agregar a mi calendario (.ics)
                       </button>
@@ -591,7 +591,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         onClick={() => {
                           void handleDownloadDigitalPass();
                         }}
-                        className="inline-flex items-center justify-center min-h-[44px] border-b border-olive/65 pb-1 text-xs uppercase tracking-[0.2em] text-olive hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive disabled:opacity-60"
+                        className="inline-flex items-center justify-center min-h-[44px] border-b border-olive/70 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.1em] text-olive hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive disabled:opacity-60"
                       >
                         {isGeneratingPass
                           ? 'Generando pase…'
@@ -601,19 +601,19 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                   )}
 
                   {/* Despacho a WhatsApp estandarizado y edición */}
-                  <div className="w-full max-w-sm flex flex-col items-center gap-3 pt-1">
+                  <div className="w-full max-w-md flex flex-col items-center gap-3 pt-1">
                     <a
                       href={optimisticView.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid="rsvp-whatsapp-link"
-                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.22em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
                     >
                       Enviar confirmación por WhatsApp
                     </a>
 
                     {optimisticView.isSaving && (
-                      <p className="text-[11px] uppercase tracking-[0.2em] text-mocha font-sans">
+                      <p className="text-[0.9375rem] uppercase tracking-[0.14em] text-mocha font-sans">
                         Guardando confirmación…
                       </p>
                     )}
@@ -625,9 +625,9 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         reset(buildDefaultFormValues(guest));
                         setIsEditing(true);
                       }}
-                      className="inline-flex items-center gap-1.5 py-2 min-h-[44px] text-[11px] uppercase tracking-[0.2em] text-mocha hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy rounded-sm disabled:opacity-50"
+                      className="inline-flex items-center gap-2 py-2 min-h-[44px] text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-mocha hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy rounded-sm disabled:opacity-50"
                     >
-                      <PencilLine aria-hidden="true" className="w-3.5 h-3.5" />
+                      <PencilLine aria-hidden="true" className="w-4 h-4" />
                       <span>Modificar mi respuesta</span>
                     </button>
                   </div>
@@ -642,21 +642,21 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                 >
                   {/* Encabezado de Cupo Estricto en Papelería Editorial */}
                   <div className="border-y border-divider py-4 text-center">
-                    <p className="font-display text-xl sm:text-2xl text-espresso editorial-letterpress font-normal">
+                    <p className="font-display text-[1.5rem] sm:text-[1.75rem] text-espresso editorial-letterpress font-normal leading-snug">
                       {guest.nombreMostrar}
                     </p>
                     <p
                       data-testid="rsvp-pass-allocation"
-                      className="mt-1.5 inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.22em] text-olive font-sans font-medium"
+                      className="mt-2 inline-flex items-center justify-center gap-2 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-olive font-sans font-semibold"
                     >
-                      <Users aria-hidden="true" className="w-3.5 h-3.5" />
+                      <Users aria-hidden="true" className="w-4 h-4 shrink-0" />
                       <span>{passAllocationCopy}</span>
                     </p>
                   </div>
 
                   {/* Selección de Asistencia: Sí / No */}
                   <fieldset className="space-y-2.5">
-                    <legend className="text-[11px] uppercase tracking-[0.24em] text-espresso font-sans font-medium mb-2">
+                    <legend className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-2">
                       ¿Nos acompañan en nuestra boda?
                     </legend>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -664,7 +664,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         className={`flex items-center gap-3 px-4 py-3.5 min-h-[48px] rounded-sm border cursor-pointer transition-colors ${
                           willAttend
                             ? 'border-olive bg-olive/[0.08] text-espresso'
-                            : 'border-divider bg-card/85 text-mocha hover:border-espresso/30'
+                            : 'border-divider bg-card/85 text-mocha hover:border-espresso/40'
                         }`}
                       >
                         <input
@@ -674,7 +674,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                           onChange={() => handleAttendanceChoice(true)}
                           className="w-4 h-4 accent-olive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
                         />
-                        <span className="font-sans text-sm font-medium tracking-wide">
+                        <span className="font-sans text-base font-medium tracking-normal">
                           Sí, asistiremos
                         </span>
                       </label>
@@ -683,7 +683,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         className={`flex items-center gap-3 px-4 py-3.5 min-h-[48px] rounded-sm border cursor-pointer transition-colors ${
                           !willAttend
                             ? 'border-espresso/60 bg-cream-deep/65 text-espresso'
-                            : 'border-divider bg-card/85 text-mocha hover:border-espresso/30'
+                            : 'border-divider bg-card/85 text-mocha hover:border-espresso/40'
                         }`}
                       >
                         <input
@@ -693,7 +693,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                           onChange={() => handleAttendanceChoice(false)}
                           className="w-4 h-4 accent-espresso focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
                         />
-                        <span className="font-sans text-sm font-medium tracking-wide">
+                        <span className="font-sans text-base font-medium tracking-normal">
                           No podremos asistir
                         </span>
                       </label>
@@ -707,7 +707,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       {safeMaxPases > 1 &&
                         (safeMaxPases <= 5 ? (
                           <fieldset className="space-y-2.5">
-                            <legend className="text-[11px] uppercase tracking-[0.24em] text-espresso font-sans font-medium mb-2">
+                            <legend className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-2">
                               ¿Cuántos pases utilizarán? (Máximo {safeMaxPases})
                             </legend>
                             <div className="flex flex-wrap gap-2.5">
@@ -716,7 +716,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                                 return (
                                   <label
                                     key={count}
-                                    className={`flex-1 min-w-[84px] flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-sm border cursor-pointer transition-colors ${
+                                    className={`flex-1 min-w-[92px] flex items-center justify-center gap-2 px-4 py-3 min-h-[48px] rounded-sm border cursor-pointer transition-colors ${
                                       selected
                                         ? 'border-burgundy bg-burgundy text-cream'
                                         : 'border-divider bg-card/85 text-espresso hover:border-espresso/40'
@@ -732,10 +732,10 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                                       }
                                       className="sr-only"
                                     />
-                                    <span className="font-display text-lg font-medium tabular-nums">
+                                    <span className="font-display text-xl font-medium tabular-nums">
                                       {count}
                                     </span>
-                                    <span className="text-[11px] uppercase tracking-[0.16em] font-sans">
+                                    <span className="text-sm uppercase tracking-[0.1em] font-sans font-medium">
                                       {count === 1 ? 'pase' : 'pases'}
                                     </span>
                                   </label>
@@ -747,7 +747,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                           <div>
                             <label
                               htmlFor={passCountSelectId}
-                              className="block text-[11px] uppercase tracking-[0.24em] text-espresso font-sans font-medium mb-1.5"
+                              className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1.5"
                             >
                               ¿Cuántos pases utilizarán? (Máximo {safeMaxPases})
                             </label>
@@ -774,10 +774,10 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       {/* Lista Nominal Obligatoria ("Cero Platos Fantasma") */}
                       <div className="space-y-4">
                         <div>
-                          <h3 className="text-[11px] uppercase tracking-[0.24em] text-espresso font-sans font-medium">
+                          <h3 className="text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold">
                             Nombre y apellido de cada asistente
                           </h3>
-                          <p className="mt-1 font-sans text-xs text-mocha tracking-wide">
+                          <p className="mt-1.5 font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal leading-[1.65]">
                             Cada pase debe estar asignado a una persona real
                             (nombre y apellido completos).
                           </p>
@@ -797,7 +797,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                               >
                                 <label
                                   htmlFor={inputId}
-                                  className="block text-[11px] uppercase tracking-[0.2em] text-espresso font-sans font-medium mb-1"
+                                  className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1"
                                 >
                                   Asistente {index + 1} · Nombre y apellido{' '}
                                   <span
@@ -818,7 +818,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                                     fieldError ? errorId : undefined
                                   }
                                   {...register(`acompanantes.${index}.nombre`)}
-                                  className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-wide placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
+                                  className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
                                     fieldError
                                       ? 'border-burgundy'
                                       : 'border-muted'
@@ -828,7 +828,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                                   <p
                                     id={errorId}
                                     data-testid={`attendee-error-${index}`}
-                                    className="mt-1.5 font-sans text-xs text-burgundy leading-relaxed"
+                                    className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
                                   >
                                     {fieldError.message}
                                   </p>
@@ -843,7 +843,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       <div>
                         <label
                           htmlFor={dietaryFieldId}
-                          className="block text-[11px] uppercase tracking-[0.22em] text-espresso font-sans font-medium mb-1.5"
+                          className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1.5"
                         >
                           Restricciones dietéticas o alergias (opcional)
                         </label>
@@ -857,7 +857,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                             errors.restricciones ? dietaryErrorId : undefined
                           }
                           {...register('restricciones')}
-                          className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-wide placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
+                          className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
                             errors.restricciones
                               ? 'border-burgundy'
                               : 'border-muted'
@@ -866,7 +866,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         {errors.restricciones?.message && (
                           <p
                             id={dietaryErrorId}
-                            className="mt-1.5 font-sans text-xs text-burgundy"
+                            className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
                           >
                             {errors.restricciones.message}
                           </p>
@@ -877,13 +877,13 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       <div>
                         <label
                           htmlFor={songFieldId}
-                          className="block text-[11px] uppercase tracking-[0.22em] text-espresso font-sans font-medium mb-1"
+                          className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1"
                         >
                           ¿Qué canción no puede faltar en la pista? (opcional)
                         </label>
                         <p
                           id={songHintId}
-                          className="font-sans text-xs text-mocha tracking-wide mb-1.5"
+                          className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal leading-[1.6] mb-1.5"
                         >
                           Comparte tu tema favorito para la celebración.
                         </p>
@@ -901,7 +901,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                               : songHintId
                           }
                           {...register('cancionSugerida')}
-                          className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-wide placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
+                          className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
                             errors.cancionSugerida
                               ? 'border-burgundy'
                               : 'border-muted'
@@ -910,7 +910,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                         {errors.cancionSugerida?.message && (
                           <p
                             id={songErrorId}
-                            className="mt-1.5 font-sans text-xs text-burgundy"
+                            className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
                           >
                             {errors.cancionSugerida.message}
                           </p>
@@ -923,13 +923,13 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                   <div>
                     <label
                       htmlFor={emailFieldId}
-                      className="block text-[11px] uppercase tracking-[0.22em] text-espresso font-sans font-medium mb-1"
+                      className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1"
                     >
                       Correo electrónico (opcional)
                     </label>
                     <p
                       id={emailHintId}
-                      className="font-sans text-xs text-mocha tracking-wide mb-1.5"
+                      className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal leading-[1.6] mb-1.5"
                     >
                       Para enviarte tu confirmación y recordatorios.
                     </p>
@@ -946,14 +946,14 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                           : emailHintId
                       }
                       {...register('correo')}
-                      className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-wide placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
+                      className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
                         errors.correo ? 'border-burgundy' : 'border-muted'
                       }`}
                     />
                     {errors.correo?.message && (
                       <p
                         id={emailErrorId}
-                        className="mt-1.5 font-sans text-xs text-burgundy"
+                        className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
                       >
                         {errors.correo.message}
                       </p>
@@ -966,7 +966,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       type="submit"
                       disabled={isPending}
                       data-testid="rsvp-submit-button"
-                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[11px] uppercase tracking-[0.24em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy disabled:opacity-65 disabled:cursor-wait"
+                      className="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-sm bg-burgundy text-cream hover:bg-burgundy-hover transition-colors text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] font-sans font-medium shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy disabled:opacity-65 disabled:cursor-wait"
                     >
                       <span>
                         {isPending
@@ -981,7 +981,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                       <button
                         type="button"
                         onClick={() => setIsEditing(false)}
-                        className="w-full sm:w-auto shrink-0 px-5 py-3.5 min-h-[48px] rounded-sm border border-divider bg-cream/70 text-mocha hover:text-espresso transition-colors text-[11px] uppercase tracking-[0.2em] font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
+                        className="w-full sm:w-auto shrink-0 px-5 py-3.5 min-h-[48px] rounded-sm border border-divider bg-cream/70 text-mocha hover:text-espresso transition-colors text-[0.9375rem] uppercase tracking-[0.12em] font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-espresso"
                       >
                         Cancelar
                       </button>

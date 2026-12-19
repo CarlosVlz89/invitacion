@@ -23,41 +23,57 @@ const TimelineBlock: React.FC<TimelineBlockProps> = ({
 }) => (
   <div data-testid={testId} className="w-full max-w-xl mx-auto">
     <div className="text-center mb-12">
-      <p className="text-xs uppercase tracking-[0.24em] text-olive editorial-letterpress font-sans font-medium">
+      <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-burgundy editorial-letterpress font-sans font-semibold">
         {dateLabel}
       </p>
-      <h3 className="mt-2 font-display text-2xl sm:text-3xl text-espresso editorial-letterpress font-normal tracking-wide">
+      <h3 className="mt-2 font-display text-[1.75rem] sm:text-[2.125rem] text-espresso editorial-letterpress font-normal tracking-wide leading-snug">
         {heading}
       </h3>
+      <div
+        aria-hidden="true"
+        className="mt-4 w-28 sm:w-36 h-px bg-burgundy/25 mx-auto"
+      />
     </div>
 
-    {/* Composición editorial vertical: hora vertical a la izquierda, filete 1px, momento en caligrafía a la derecha */}
+    {/* Eje vertical cronológico asimétrico en borgoña profundo */}
     <ol className="space-y-9 sm:space-y-11 text-left">
       {items.map((item) => (
         <li
           key={item.id}
-          className="grid grid-cols-[2.75rem_1px_1fr] items-stretch gap-5 sm:gap-7"
+          className="grid grid-cols-[3rem_1rem_1fr] sm:grid-cols-[3.25rem_1.25rem_1fr] items-stretch gap-3 sm:gap-5"
         >
-          {/* Hora vertical tabular-nums */}
+          {/* Hora vertical tabular-nums en borgoña profundo */}
           <div className="flex items-center justify-center py-1">
-            <span className="editorial-vertical-time tabular-nums text-[11px] uppercase tracking-[0.24em] text-mocha font-sans font-medium whitespace-nowrap">
-              {item.time} hrs
-            </span>
+            {/[ap]\.\s*m\./i.test(item.time) ? (
+              <span className="editorial-vertical-time tabular-nums text-[0.9375rem] sm:text-base tracking-[0.08em] text-burgundy font-sans font-medium whitespace-nowrap">
+                {item.time}
+              </span>
+            ) : (
+              <span className="editorial-vertical-time tabular-nums text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-burgundy font-sans font-medium whitespace-nowrap">
+                {item.time} hrs
+              </span>
+            )}
           </div>
 
-          {/* Línea divisoria vertical 1px marcada en cuño seco */}
-          <div aria-hidden="true" className="w-px editorial-debossed-rule-y self-stretch" />
+          {/* Línea divisoria vertical 1px + marcador romboidal en borgoña profundo */}
+          <div
+            aria-hidden="true"
+            className="relative flex items-center justify-center self-stretch"
+          >
+            <span className="w-px h-full bg-burgundy/30" />
+            <span className="absolute w-1.5 h-1.5 rotate-45 bg-burgundy" />
+          </div>
 
           {/* Momento en Pinyon Script y descripción limpia */}
           <div className="py-0.5 flex flex-col justify-center">
-            <h4 className="font-script text-3xl sm:text-[2.25rem] text-espresso editorial-engraving font-normal leading-tight">
+            <h4 className="font-script text-[2.25rem] sm:text-[2.625rem] text-espresso editorial-engraving font-normal leading-[1.18]">
               {item.title}
             </h4>
-            <p className="mt-1.5 font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+            <p className="mt-2 font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
               {item.description}
             </p>
             {item.locationHint && (
-              <p className="mt-2 text-[11px] uppercase tracking-[0.22em] text-olive font-sans font-medium">
+              <p className="mt-2.5 text-sm sm:text-[0.9375rem] uppercase tracking-[0.14em] text-burgundy font-sans font-semibold">
                 {item.locationHint}
               </p>
             )}
@@ -109,13 +125,13 @@ export const ItinerarySection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
-        <p className="text-xs uppercase tracking-[0.24em] text-mocha editorial-letterpress font-sans font-medium">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-burgundy editorial-letterpress font-sans font-semibold">
           Programa de Celebración
         </p>
-        <h2 className="mt-3 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
           Itinerario
         </h2>
-        <div aria-hidden="true" className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto" />
+        <div aria-hidden="true" className="mt-5 w-px h-10 bg-burgundy/40 mx-auto" />
 
         <div className="mt-12 w-full">
           {/* Bloque exclusivo Tier A: Viernes 16 de Julio */}
@@ -131,7 +147,7 @@ export const ItinerarySection: React.FC = () => {
               {/* Separador editorial presente únicamente cuando existen ambos días (Tier A) */}
               <div
                 aria-hidden="true"
-                className="my-14 w-px h-12 editorial-debossed-rule-y mx-auto"
+                className="my-14 w-px h-12 bg-burgundy/30 mx-auto"
               />
             </>
           )}

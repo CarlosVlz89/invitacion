@@ -21,13 +21,13 @@ const VenueMomentItem: React.FC<VenueMomentItemProps> = ({
     data-testid={testId}
     className="py-6 sm:py-7 px-4 sm:px-8 flex flex-col items-center text-center"
   >
-    <p className="text-[11px] uppercase tracking-[0.26em] text-olive editorial-letterpress font-sans font-medium">
+    <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
       {moment.tag}
     </p>
-    <h4 className="mt-2 font-display text-xl sm:text-2xl text-espresso editorial-letterpress font-normal leading-snug">
+    <h4 className="mt-2 font-display text-[1.5rem] sm:text-[1.75rem] text-espresso editorial-letterpress font-normal leading-snug">
       {moment.title}
     </h4>
-    <p className="mt-2 font-sans text-xs sm:text-sm text-mocha tracking-wide tabular-nums">
+    <p className="mt-2 font-sans text-[0.9375rem] sm:text-base text-mocha font-medium tracking-normal tabular-nums leading-relaxed">
       {moment.dateLabel} · {moment.timeLabel}
     </p>
   </div>
@@ -61,21 +61,40 @@ export const VenueSection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
-        <p className="text-xs uppercase tracking-[0.24em] text-mocha editorial-letterpress font-sans font-medium">
+        {/* Detalle botánico minimalista: rama de olivo monolinea en verde oliva */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 96 26"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-24 h-6 mb-3 text-olive-deep/45 select-none pointer-events-none"
+        >
+          <path d="M8 18 C 28 11, 68 11, 88 18" />
+          <path d="M25 14 C 22 7, 29 5, 33 12" />
+          <path d="M35 13 C 33 20, 40 22, 43 13" />
+          <path d="M48 12 C 45 5, 51 5, 48 12" />
+          <path d="M61 13 C 58 22, 65 20, 63 13" />
+          <path d="M71 14 C 67 5, 74 7, 71 14" />
+        </svg>
+
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
           Dónde y Cuándo
         </p>
-        <h2 className="mt-3 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
           Ubicación
         </h2>
         <div
           aria-hidden="true"
-          className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto"
+          className="mt-5 w-px h-9 bg-olive-deep/35 mx-auto"
         />
 
         {/* Grabado arquitectónico raster real: se omite limpiamente cuando el archivo no existe */}
         {engravingSrc && (
-          <figure className="mt-10 w-full max-w-lg aspect-[4/3] border border-divider p-2.5 bg-card/90">
-            <div className="w-full h-full border border-divider/70 overflow-hidden">
+          <figure className="mt-10 w-full max-w-lg aspect-[4/3] border-y border-olive-deep/25 py-2.5">
+            <div className="w-full h-full overflow-hidden">
               <img
                 src={engravingSrc}
                 alt={engravingAsset.alt}
@@ -90,26 +109,26 @@ export const VenueSection: React.FC = () => {
           </figure>
         )}
 
-        {/* Recinto Único Consolidado: Jardín Alma */}
+        {/* Recinto Único Consolidado: Jardín Alma (composición abierta sin cajas) */}
         <article
           data-testid="main-venue-card"
-          className="mt-10 w-full border-y border-divider"
+          className="mt-10 w-full border-y border-olive-deep/20"
         >
           <div className="py-10 md:py-12 px-4 sm:px-8 flex flex-col items-center text-center">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+            <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
               {venue.cityState}
             </p>
 
-            <h3 className="mt-3 font-display text-3xl sm:text-4xl text-espresso editorial-letterpress font-normal leading-tight">
+            <h3 className="mt-3 font-display text-[2.125rem] sm:text-[2.625rem] text-espresso editorial-letterpress font-normal leading-tight">
               {venue.name}
             </h3>
 
             <div
               aria-hidden="true"
-              className="my-5 w-10 h-px editorial-debossed-rule-x"
+              className="my-5 w-px h-8 bg-olive-deep/35"
             />
 
-            <address className="not-italic max-w-md font-sans text-xs sm:text-sm text-mocha tracking-wide leading-relaxed">
+            <address className="not-italic max-w-md font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
               {venue.address}
             </address>
 
@@ -119,7 +138,7 @@ export const VenueSection: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Ver en mapa: Jardín Alma en Google Maps"
-                className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 text-xs uppercase tracking-[0.22em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                className="inline-flex items-center justify-center min-h-[44px] border-b border-olive-deep/65 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] text-olive-deep hover:border-espresso hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep"
               >
                 Ver en mapa
               </a>
@@ -128,7 +147,7 @@ export const VenueSection: React.FC = () => {
 
           {/* Momentos celebrados en el recinto (aislamiento estricto Tier A vs Tier B) */}
           {guest.tier === 'A' ? (
-            <div className="w-full grid grid-cols-1 md:grid-cols-2 border-t border-divider divide-y md:divide-y-0 md:divide-x divide-divider">
+            <div className="w-full grid grid-cols-1 md:grid-cols-2 border-t border-olive-deep/20 divide-y md:divide-y-0 md:divide-x divide-olive-deep/20">
               <VenueMomentItem
                 moment={venue.moments.tierACivil}
                 testId="tier-a-civil-venue"
@@ -139,7 +158,7 @@ export const VenueSection: React.FC = () => {
               />
             </div>
           ) : (
-            <div className="w-full border-t border-divider">
+            <div className="w-full border-t border-olive-deep/20">
               <VenueMomentItem
                 moment={venue.moments.saturdayWedding}
                 testId="saturday-wedding-venue"

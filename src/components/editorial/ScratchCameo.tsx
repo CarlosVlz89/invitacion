@@ -59,10 +59,10 @@ export const ScratchCameo: React.FC = () => {
           ) : (
             <div className="w-full h-full editorial-cameo-placeholder flex flex-col items-center justify-center px-6 py-8 text-espresso select-none">
               <MonogramMG className="w-20 h-20 text-burgundy mb-3" decorative />
-              <span className="block font-script text-3xl text-espresso leading-none">
+              <span className="block font-script text-4xl text-espresso leading-none">
                 Montse &amp; Gerardo
               </span>
-              <span className="block text-[10px] uppercase tracking-[0.26em] text-mocha font-sans pt-2">
+              <span className="block text-xs uppercase tracking-[0.2em] text-mocha font-sans pt-2">
                 17 · 07 · 2027
               </span>
             </div>

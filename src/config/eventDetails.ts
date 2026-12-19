@@ -64,14 +64,15 @@ export interface DressCodeProfile {
   readonly menGuidance: string;
   readonly paletteLabel: string;
   readonly suggestedPalette: readonly DressCodeSwatch[];
+  readonly editorialNote: string;
   readonly pinterestUrl: string;
   readonly pinterestLabel: string;
   readonly pinterestAriaLabel: string;
+  readonly genericPinterestAriaLabel?: string;
 }
 
 export interface DressCodeConfig {
   readonly title: string;
-  readonly reservedColorNote: string;
   readonly tierACivil: DressCodeProfile;
   readonly religiousFormal: DressCodeProfile;
 }
@@ -218,17 +219,24 @@ export const EVENT_DETAILS: EventDetailsConfig = {
     },
   },
   itinerary: {
-    // Exclusivo Tier A (Viernes 16 de Julio, 2027)
+    // Exclusivo Tier A (Viernes 16 de julio de 2027)
     friday: {
-      heading: 'Boda Civil',
-      dateLabel: 'Viernes 16 de Julio, 2027',
+      heading: 'Boda civil',
+      dateLabel: 'Viernes 16 de julio de 2027',
       items: [
         {
           id: 'fri-1',
-          time: '18:00',
-          title: 'Ceremonia Civil',
-          description: 'Ceremonia civil y brindis íntimo en Jardín Alma.',
+          time: '6:00 p. m.',
+          title: 'Ceremonia civil',
+          description: 'Ceremonia civil íntima en Jardín Alma.',
           locationHint: 'Jardín Alma',
+        },
+        {
+          id: 'fri-2',
+          time: '7:00 p. m.',
+          title: 'Icebreaker',
+          description:
+            'Un momento para convivir, brindar y disfrutar juntos antes del gran día.',
         },
       ],
     },
@@ -273,15 +281,13 @@ export const EVENT_DETAILS: EventDetailsConfig = {
     },
   },
   dressCode: {
-    title: 'Código de Vestimenta',
-    reservedColorNote:
-      'Con mucho cariño les pedimos reservar los tonos blanco y marfil exclusivamente para la novia.',
+    title: 'Dress Code',
     tierACivil: {
       id: 'civil-cocktail',
-      eventTitle: 'Boda Civil',
-      attireLabel: 'Cocktail',
-      womenGuidance: 'Vestido corto',
-      menGuidance: 'Traje',
+      eventTitle: 'Boda civil',
+      attireLabel: 'Etiqueta cocktail',
+      womenGuidance: 'vestido corto.',
+      menGuidance: 'traje.',
       paletteLabel: 'Tonos neutros y cálidos',
       suggestedPalette: [
         { name: 'Arena', swatchClass: 'bg-swatch-arena' },
@@ -290,16 +296,18 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         { name: 'Taupe', swatchClass: 'bg-swatch-taupe' },
         { name: 'Espresso', swatchClass: 'bg-swatch-espresso-warm' },
       ],
+      editorialNote:
+        'Con mucho cariño, les pedimos reservar el color blanco exclusivamente para la novia y el azul marino exclusivamente para el novio.',
       pinterestUrl: 'https://pin.it/acHfyfRiT',
       pinterestLabel: 'Ver ideas',
-      pinterestAriaLabel: 'Ver ideas de vestimenta Cocktail para Boda Civil',
+      pinterestAriaLabel: 'Ver ideas de etiqueta cocktail para Boda civil',
     },
     religiousFormal: {
-      id: 'religiosa-formal',
-      eventTitle: 'Boda Religiosa',
-      attireLabel: 'Formal',
-      womenGuidance: 'Vestido largo',
-      menGuidance: 'Traje',
+      id: 'formal-attire',
+      eventTitle: 'Boda religiosa',
+      attireLabel: 'Etiqueta formal',
+      womenGuidance: 'vestido largo.',
+      menGuidance: 'traje formal.',
       paletteLabel: 'Tonos pastel',
       suggestedPalette: [
         { name: 'Rosa Empolvado', swatchClass: 'bg-swatch-rosa' },
@@ -308,9 +316,12 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         { name: 'Salvia Pastel', swatchClass: 'bg-swatch-salvia' },
         { name: 'Durazno', swatchClass: 'bg-swatch-durazno' },
       ],
+      editorialNote:
+        'Con mucho cariño, les pedimos reservar los tonos blanco y marfil exclusivamente para la novia y el color negro exclusivamente para el novio.',
       pinterestUrl: 'https://pin.it/3UI6ASAqb',
       pinterestLabel: 'Ver ideas',
-      pinterestAriaLabel: 'Ver ideas de vestimenta Formal para Boda Religiosa',
+      pinterestAriaLabel: 'Ver ideas de etiqueta formal para Boda religiosa',
+      genericPinterestAriaLabel: 'Ver ideas de etiqueta formal',
     },
   },
   adultsOnlyPolicy: {

@@ -20,26 +20,26 @@ interface HostHotelCardProps {
 const HostHotelCard: React.FC<HostHotelCardProps> = ({ hotel }) => (
   <article
     data-testid="tier-a-host-hotel"
-    className="mt-10 w-full border-y border-divider py-10 sm:py-12 px-4 sm:px-8 flex flex-col items-center text-center"
+    className="mt-10 w-full border-y border-antique-gold/30 py-10 sm:py-12 px-4 sm:px-8 flex flex-col items-center text-center"
   >
-    <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+    <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
       {hotel.badgeLabel}
     </p>
 
-    <h3 className="mt-3 font-display text-2xl sm:text-3xl text-espresso editorial-letterpress font-normal leading-tight">
+    <h3 className="mt-3 font-display text-[1.875rem] sm:text-[2.25rem] text-cream font-normal leading-tight">
       {hotel.name}
     </h3>
 
-    <p className="mt-2 font-sans text-xs sm:text-sm text-mocha tracking-wide">
+    <p className="mt-2 font-sans text-base sm:text-[1.0625rem] text-cream/90 tracking-normal">
       {hotel.cityState}
     </p>
 
     <div
       aria-hidden="true"
-      className="my-5 w-10 h-px editorial-debossed-rule-x"
+      className="my-5 w-12 h-px bg-antique-gold/45"
     />
 
-    <p className="max-w-md font-display italic text-sm sm:text-base text-mocha leading-relaxed">
+    <p className="max-w-md font-display italic text-lg sm:text-[1.25rem] text-cream/90 leading-[1.65] text-pretty">
       {hotel.detailsNote}
     </p>
 
@@ -50,7 +50,7 @@ const HostHotelCard: React.FC<HostHotelCardProps> = ({ hotel }) => (
         rel="noopener noreferrer"
         data-testid="tier-a-hotel-whatsapp-link"
         aria-label={`${hotel.whatsappBookingLabel} en ${hotel.name}`}
-        className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 text-xs uppercase tracking-[0.22em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+        className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/75 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-cream hover:border-cream hover:text-antique-gold transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
       >
         {hotel.whatsappBookingLabel}
       </a>
@@ -117,38 +117,38 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
   return (
     <article
       data-testid="tier-b-partner-hotels"
-      className="mt-10 w-full border-y border-divider py-10 sm:py-12 px-4 sm:px-8 flex flex-col items-center text-center"
+      className="mt-10 w-full border-t border-antique-gold/30 pt-10 sm:pt-12 px-2 sm:px-8 flex flex-col items-center text-center"
     >
-      <p className="text-[11px] uppercase tracking-[0.28em] text-olive editorial-letterpress font-sans font-medium">
+      <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
         {hotel.badgeLabel}
       </p>
 
-      <h3 className="mt-3 font-display text-2xl sm:text-3xl text-espresso editorial-letterpress font-normal leading-tight">
+      <h3 className="mt-3 font-display text-[1.875rem] sm:text-[2.25rem] text-cream font-normal leading-tight">
         {hotel.name}
       </h3>
 
-      <p className="mt-2 font-sans text-xs sm:text-sm text-mocha tracking-wide">
+      <p className="mt-2 font-sans text-base sm:text-[1.0625rem] text-cream/90 tracking-normal">
         {hotel.cityState}
       </p>
 
       <div
         aria-hidden="true"
-        className="my-5 w-10 h-px editorial-debossed-rule-x"
+        className="my-5 w-12 h-px bg-antique-gold/45"
       />
 
-      <p className="max-w-md font-display italic text-sm sm:text-base text-mocha leading-relaxed">
+      <p className="max-w-md font-display italic text-lg sm:text-[1.25rem] text-cream/90 leading-[1.65] text-pretty">
         {hotel.detailsNote}
       </p>
 
-      {/* Bloque Editorial Sobrio del Código de Convenio */}
-      <div className="mt-8 w-full max-w-md border-y border-divider/80 py-6 flex flex-col items-center">
-        <p className="text-[10px] uppercase tracking-[0.26em] text-mocha font-sans">
+      {/* Pieza Editorial Protagonista del Código de Convenio entre filetes oro viejo (sin caja) */}
+      <div className="mt-9 w-full max-w-md border-y border-antique-gold/45 py-7 flex flex-col items-center">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
           Código de Convenio
         </p>
         <p
           id={groupCodeId}
           data-testid="partner-hotel-group-code"
-          className="mt-2 font-display text-3xl sm:text-[2rem] tracking-[0.22em] text-espresso editorial-letterpress font-medium tabular-nums select-all"
+          className="mt-2.5 font-display text-[2.25rem] sm:text-[2.625rem] tracking-[0.2em] text-cream font-medium tabular-nums select-all"
         >
           {hotel.groupCode}
         </p>
@@ -157,10 +157,10 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
           data-testid="copy-hotel-code-button"
           aria-describedby={groupCodeId}
           onClick={handleCopyCode}
-          className={`mt-2 inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[11px] uppercase tracking-[0.2em] transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+          className={`mt-3 inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold ${
             copied
-              ? 'border-olive text-olive focus-visible:outline-olive'
-              : 'border-burgundy/65 text-burgundy hover:border-espresso hover:text-espresso focus-visible:outline-burgundy'
+              ? 'border-cream text-cream'
+              : 'border-antique-gold/80 text-antique-gold hover:border-cream hover:text-cream'
           }`}
         >
           {copied ? 'Código copiado' : 'Copiar código'}
@@ -170,20 +170,20 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
         </span>
       </div>
 
-      {/* Beneficios Exclusivos del Convenio */}
-      <div className="mt-8 w-full max-w-md flex flex-col items-center">
-        <h4 className="text-[11px] uppercase tracking-[0.26em] text-olive editorial-letterpress font-sans font-medium">
+      {/* Beneficios Exclusivos del Convenio (lista abierta sin caja) */}
+      <div className="mt-9 w-full max-w-md flex flex-col items-center">
+        <h4 className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
           Beneficios del Convenio
         </h4>
         <ul
           role="list"
           data-testid="partner-hotel-benefits"
-          className="mt-4 w-full divide-y divide-divider/60 border-y border-divider/60"
+          className="mt-4 w-full divide-y divide-antique-gold/25 border-y border-antique-gold/25"
         >
           {hotel.benefits.map((benefit) => (
             <li
               key={benefit}
-              className="py-3 font-sans text-xs sm:text-sm text-espresso tracking-wide leading-relaxed"
+              className="py-3.5 font-sans text-base sm:text-[1.0625rem] text-cream/95 tracking-normal leading-[1.7]"
             >
               {benefit}
             </li>
@@ -192,23 +192,23 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
       </div>
 
       {/* Canales de Reservación: Teléfonos y Sitio Web */}
-      <div className="mt-8 w-full max-w-md flex flex-col items-center">
-        <p className="text-[10px] uppercase tracking-[0.26em] text-mocha font-sans">
+      <div className="mt-9 w-full max-w-md flex flex-col items-center">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
           Reservaciones por Teléfono
         </p>
 
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           {hotel.reservationPhones.map((phone, index) => (
             <React.Fragment key={phone.href}>
               {index > 0 && (
-                <span aria-hidden="true" className="text-divider">
+                <span aria-hidden="true" className="text-antique-gold/55">
                   ·
                 </span>
               )}
               <a
                 href={phone.href}
                 aria-label={`Llamar al ${phone.display} para reservaciones en ${hotel.name}`}
-                className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-0.5 font-sans text-xs sm:text-sm tracking-[0.12em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors tabular-nums font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/65 pb-0.5 font-sans text-base sm:text-[1.0625rem] tracking-[0.06em] text-cream hover:border-cream hover:text-antique-gold transition-colors tabular-nums font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
               >
                 {phone.display}
               </a>
@@ -222,7 +222,7 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="partner-hotel-website-link"
-            className="inline-flex items-center justify-center min-h-[44px] border-b border-espresso/45 pb-1 font-sans text-xs sm:text-sm tracking-[0.08em] text-espresso hover:border-burgundy hover:text-burgundy transition-colors font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/65 pb-1 font-sans text-base sm:text-[1.0625rem] tracking-[0.04em] text-cream hover:border-cream hover:text-antique-gold transition-colors font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
           >
             Reservar en {hotel.websiteLabel}
           </a>
@@ -243,7 +243,7 @@ export const LodgingSection: React.FC = () => {
   return (
     <EditorialSurface
       as="section"
-      variant="paper-ivory"
+      variant="olive-deep"
       id="hospedaje"
       className="w-full py-20 md:py-28 px-4 sm:px-6 scroll-mt-16"
       contentClassName="w-full max-w-3xl mx-auto"
@@ -276,15 +276,15 @@ export const LodgingSection: React.FC = () => {
           </div>
         )}
 
-        <p className="text-xs uppercase tracking-[0.24em] text-mocha editorial-letterpress font-sans font-medium">
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
           Logística y Estancia
         </p>
-        <h2 className="mt-3 font-script text-5xl md:text-6xl text-espresso editorial-engraving font-normal leading-tight">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-cream font-normal leading-[1.12] text-balance">
           Hospedaje
         </h2>
         <div
           aria-hidden="true"
-          className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto"
+          className="mt-5 w-px h-10 bg-antique-gold/45 mx-auto"
         />
 
         {/* Aislamiento Estricto Tier A (Hotel Sede) vs Tier B (Hotel con Convenio) */}

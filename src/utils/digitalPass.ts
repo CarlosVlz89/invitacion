@@ -219,22 +219,22 @@ export async function downloadWeddingDigitalPass(
 
   // 5. Etiqueta "PASE DE INVITADO"
   ctx.fillStyle = '#3C4224';
-  ctx.font = '600 22px "Plus Jakarta Sans", Inter, sans-serif';
-  drawTrackedText(ctx, 'PASE DE INVITADO', centerX, 558, 7);
+  ctx.font = '600 26px "Plus Jakarta Sans", Inter, sans-serif';
+  drawTrackedText(ctx, 'PASE DE INVITADO', centerX, 558, 6);
 
   // 6. Nombre del invitado / familia
   ctx.fillStyle = '#2D231E';
-  ctx.font = '500 54px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+  ctx.font = '500 58px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   const guestNameLines = wrapCanvasText(
     ctx,
     guest.nombreMostrar,
-    PASS_WIDTH - 220,
+    PASS_WIDTH - 200,
     2,
   );
-  let cursorY = 636;
+  let cursorY = 638;
   guestNameLines.forEach((line) => {
     ctx.fillText(line, centerX, cursorY);
-    cursorY += 64;
+    cursorY += 68;
   });
 
   // 7. Cantidad confirmada
@@ -252,8 +252,8 @@ export async function downloadWeddingDigitalPass(
 
   cursorY += 16;
   ctx.fillStyle = '#4F141C';
-  ctx.font = '600 24px "Plus Jakarta Sans", Inter, sans-serif';
-  drawTrackedText(ctx, confirmedCopy.toUpperCase(), centerX, cursorY, 5);
+  ctx.font = '600 28px "Plus Jakarta Sans", Inter, sans-serif';
+  drawTrackedText(ctx, confirmedCopy.toUpperCase(), centerX, cursorY, 4);
 
   // 8. Nombres de acompañantes / asistentes confirmados (si existen)
   const attendees = (
@@ -268,25 +268,25 @@ export async function downloadWeddingDigitalPass(
     ctx.fillRect(centerX - 110, cursorY, 220, 1.5);
     cursorY += 50;
 
-    ctx.fillStyle = '#5C4D44';
-    ctx.font = '600 18px "Plus Jakarta Sans", Inter, sans-serif';
+    ctx.fillStyle = '#4A3D35';
+    ctx.font = '600 22px "Plus Jakarta Sans", Inter, sans-serif';
     drawTrackedText(ctx, 'ASISTENTES', centerX, cursorY, 5);
-    cursorY += 44;
+    cursorY += 46;
 
     ctx.fillStyle = '#2D231E';
-    ctx.font = '400 32px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+    ctx.font = '500 38px "Cormorant Garamond", "Playfair Display", Georgia, serif';
     const maxVisibleAttendees = attendees.slice(0, 6);
     maxVisibleAttendees.forEach((personName) => {
-      const wrapped = wrapCanvasText(ctx, personName, PASS_WIDTH - 260, 1);
+      const wrapped = wrapCanvasText(ctx, personName, PASS_WIDTH - 240, 1);
       if (wrapped[0]) {
         ctx.fillText(wrapped[0], centerX, cursorY);
-        cursorY += 44;
+        cursorY += 46;
       }
     });
   }
 
   // 9. Bloque inferior de Fecha (aislado estrictamente por Tier) y Recinto
-  const footerTopY = 1140;
+  const footerTopY = 1136;
   ctx.fillStyle = '#CBBFA9';
   ctx.fillRect(140, footerTopY, PASS_WIDTH - 280, 1.5);
 
@@ -297,30 +297,30 @@ export async function downloadWeddingDigitalPass(
       : '17 de Julio, 2027 · 13:30 hrs';
 
   ctx.fillStyle = '#2D231E';
-  ctx.font = '500 40px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+  ctx.font = '500 44px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   ctx.fillText(tierDateCopy, centerX, footerTopY + 78);
 
   ctx.fillStyle = '#3C4224';
-  ctx.font = '600 22px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.font = '600 26px "Plus Jakarta Sans", Inter, sans-serif';
   drawTrackedText(
     ctx,
     `${EVENT_DETAILS.venue.name.toUpperCase()} · ${EVENT_DETAILS.venue.cityState.toUpperCase()}`,
     centerX,
     footerTopY + 138,
-    4,
+    3,
   );
 
-  ctx.fillStyle = '#5C4D44';
-  ctx.font = '400 21px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillText(EVENT_DETAILS.venue.address, centerX, footerTopY + 184);
+  ctx.fillStyle = '#4A3D35';
+  ctx.font = '500 25px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText(EVENT_DETAILS.venue.address, centerX, footerTopY + 188);
 
-  ctx.fillStyle = '#78685E';
-  ctx.font = '500 17px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = '#5E4F46';
+  ctx.font = '600 22px "Plus Jakarta Sans", Inter, sans-serif';
   drawTrackedText(
     ctx,
     `CLAVE: ${guest.id_slug.toUpperCase()}`,
     centerX,
-    PASS_HEIGHT - 96,
+    PASS_HEIGHT - 92,
     3,
   );
 

@@ -154,13 +154,13 @@ export const EditorialModal: React.FC<EditorialModalProps> = ({
         <div className="relative z-10">
           <div className="flex flex-col items-center text-center pt-1 pb-6">
             {eyebrow && (
-              <p className="text-[11px] uppercase tracking-[0.24em] text-mocha editorial-letterpress font-sans font-medium">
+              <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.2em] text-mocha editorial-letterpress font-sans font-medium">
                 {eyebrow}
               </p>
             )}
             <h1
               id={titleId}
-              className="mt-2 font-script text-4xl sm:text-5xl leading-tight text-espresso editorial-engraving font-normal px-4"
+              className="mt-2 font-script text-[2.75rem] sm:text-[3.25rem] leading-[1.15] text-balance text-espresso editorial-engraving font-normal px-4"
             >
               {title}
             </h1>
