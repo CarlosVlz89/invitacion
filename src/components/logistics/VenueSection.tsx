@@ -142,10 +142,12 @@ export const VenueSection: React.FC = () => {
                 href={venue.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Ver en mapa: Jardín Alma en Google Maps"
-                className="inline-flex items-center justify-center min-h-[44px] border-b border-olive-deep/65 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] text-olive-deep hover:border-espresso hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep"
+                aria-label="Abrir ubicación en Google Maps: Jardín Alma (se abre en una pestaña nueva)"
+                className="group editorial-action-link text-olive-deep hover:text-[#2A3022] focus-visible:outline-olive-deep"
               >
-                Ver en mapa
+                <span className="editorial-action-link-text border-olive-deep/45 group-hover:border-olive-deep">
+                  Abrir ubicación en Google Maps
+                </span>
               </a>
             </div>
           </div>

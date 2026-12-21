@@ -480,6 +480,38 @@
     transform: rotate(180deg);
   }
 
+  /* Enlaces y acciones textuales editoriales en Cormorant Garamond cursiva sin flechas (17px–18px) */
+  .editorial-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.375;
+    letter-spacing: 0.01em;
+    transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (min-width: 640px) {
+    .editorial-action-link {
+      font-size: 1.125rem;
+    }
+  }
+
+  .editorial-action-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .editorial-action-link-text {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.125rem;
+    transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
   /* Medallón editorial Deep Burgundy (#4F141C) para monograma M & G en portada */
   .editorial-burgundy-seal {
     background-color: var(--accent-burgundy);
@@ -693,6 +725,10 @@
     .editorial-botanical-fade-top,
     .editorial-botanical-fade-bottom {
       display: none;
+    }
+
+    .editorial-action-link-text {
+      border-bottom-color: currentColor;
     }
   }
 }

@@ -109,7 +109,7 @@ export const GiftsSection: React.FC = () => {
                   <span aria-hidden="true" className="text-olive-deep/35">
                     ·
                   </span>
-                  <span className="text-[0.9375rem] sm:text-base tracking-[0.06em] text-olive-deep font-sans font-semibold tabular-nums">
+                  <span className="not-italic text-[0.9375rem] sm:text-base tracking-[0.06em] text-olive-deep font-sans font-semibold tabular-nums">
                     Número de evento: {registry.eventNumber}
                   </span>
                 </div>
@@ -119,10 +119,12 @@ export const GiftsSection: React.FC = () => {
                 href={registry.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Ver mesa de regalos en ${registry.storeName}`}
-                className="self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b border-olive-deep/65 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] text-olive-deep hover:border-espresso hover:text-espresso transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep"
+                aria-label={`Ver mesa en ${registry.storeName} (se abre en una pestaña nueva)`}
+                className="self-start sm:self-center group editorial-action-link text-olive-deep hover:text-[#2A3022] shrink-0 focus-visible:outline-olive-deep"
               >
-                Ver mesa
+                <span className="editorial-action-link-text border-olive-deep/45 group-hover:border-olive-deep">
+                  Ver mesa en {registry.storeName}
+                </span>
               </a>
             </li>
           ))}
@@ -169,7 +171,7 @@ export const GiftsSection: React.FC = () => {
                 <dt className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.16em] text-mocha font-sans font-medium">
                   CLABE Interbancaria
                 </dt>
-                <dd className="font-sans text-base sm:text-[1.0625rem] tracking-[0.08em] text-espresso font-semibold tabular-nums select-all break-all">
+                <dd className="not-italic font-sans text-base sm:text-[1.0625rem] tracking-[0.08em] text-espresso font-semibold tabular-nums select-all break-all">
                   {bankTransfer.clabe}
                 </dd>
               </div>
@@ -184,13 +186,21 @@ export const GiftsSection: React.FC = () => {
                     'No fue posible copiar la CLABE. Por favor selecciónala manualmente.',
                   )
                 }
-                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep ${
+                className={`self-start sm:self-center group editorial-action-link shrink-0 focus-visible:outline-olive-deep ${
                   copiedField === 'clabe'
-                    ? 'border-olive text-olive'
-                    : 'border-olive-deep/70 text-olive-deep hover:border-espresso hover:text-espresso'
+                    ? 'text-olive'
+                    : 'text-olive-deep hover:text-[#2A3022]'
                 }`}
               >
-                {copiedField === 'clabe' ? 'CLABE copiada' : 'Copiar CLABE'}
+                <span
+                  className={`editorial-action-link-text ${
+                    copiedField === 'clabe'
+                      ? 'border-olive'
+                      : 'border-olive-deep/45 group-hover:border-olive-deep'
+                  }`}
+                >
+                  {copiedField === 'clabe' ? 'CLABE copiada' : 'Copiar CLABE'}
+                </span>
               </button>
             </div>
 
@@ -199,7 +209,7 @@ export const GiftsSection: React.FC = () => {
                 <dt className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.16em] text-mocha font-sans font-medium">
                   Número de cuenta
                 </dt>
-                <dd className="font-sans text-base sm:text-[1.0625rem] tracking-[0.08em] text-espresso font-semibold tabular-nums select-all">
+                <dd className="not-italic font-sans text-base sm:text-[1.0625rem] tracking-[0.08em] text-espresso font-semibold tabular-nums select-all">
                   {bankTransfer.cuenta}
                 </dd>
               </div>
@@ -214,13 +224,21 @@ export const GiftsSection: React.FC = () => {
                     'No fue posible copiar el número de cuenta. Por favor selecciónalo manualmente.',
                   )
                 }
-                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep ${
+                className={`self-start sm:self-center group editorial-action-link shrink-0 focus-visible:outline-olive-deep ${
                   copiedField === 'cuenta'
-                    ? 'border-olive text-olive'
-                    : 'border-olive-deep/70 text-olive-deep hover:border-espresso hover:text-espresso'
+                    ? 'text-olive'
+                    : 'text-olive-deep hover:text-[#2A3022]'
                 }`}
               >
-                {copiedField === 'cuenta' ? 'Cuenta copiada' : 'Copiar cuenta'}
+                <span
+                  className={`editorial-action-link-text ${
+                    copiedField === 'cuenta'
+                      ? 'border-olive'
+                      : 'border-olive-deep/45 group-hover:border-olive-deep'
+                  }`}
+                >
+                  {copiedField === 'cuenta' ? 'Cuenta copiada' : 'Copiar cuenta'}
+                </span>
               </button>
             </div>
           </dl>

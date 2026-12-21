@@ -52,10 +52,12 @@ const HostHotelCard: React.FC<HostHotelCardProps> = ({ hotel }) => (
         target="_blank"
         rel="noopener noreferrer"
         data-testid="tier-a-hotel-whatsapp-link"
-        aria-label={`${hotel.whatsappBookingLabel} en ${hotel.name}`}
-        className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/75 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] text-cream hover:border-cream hover:text-antique-gold transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
+        aria-label={`${hotel.whatsappBookingLabel} (se abre en una pestaña nueva)`}
+        className="group editorial-action-link text-antique-gold hover:text-cream focus-visible:outline-antique-gold"
       >
-        {hotel.whatsappBookingLabel}
+        <span className="editorial-action-link-text border-antique-gold/55 group-hover:border-cream">
+          {hotel.whatsappBookingLabel}
+        </span>
       </a>
     </div>
   </article>
@@ -151,7 +153,7 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
         <p
           id={groupCodeId}
           data-testid="partner-hotel-group-code"
-          className="mt-2.5 font-display text-[2.25rem] sm:text-[2.625rem] tracking-[0.2em] text-cream font-medium tabular-nums select-all"
+          className="mt-2.5 not-italic font-display text-[2.25rem] sm:text-[2.625rem] tracking-[0.2em] text-cream font-medium tabular-nums select-all"
         >
           {hotel.groupCode}
         </p>
@@ -160,13 +162,19 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
           data-testid="copy-hotel-code-button"
           aria-describedby={groupCodeId}
           onClick={handleCopyCode}
-          className={`mt-3 inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold ${
-            copied
-              ? 'border-cream text-cream'
-              : 'border-antique-gold/80 text-antique-gold hover:border-cream hover:text-cream'
+          className={`mt-3 group editorial-action-link focus-visible:outline-antique-gold ${
+            copied ? 'text-cream' : 'text-antique-gold hover:text-cream'
           }`}
         >
-          {copied ? 'Código copiado' : 'Copiar código'}
+          <span
+            className={`editorial-action-link-text ${
+              copied
+                ? 'border-cream'
+                : 'border-antique-gold/55 group-hover:border-cream'
+            }`}
+          >
+            {copied ? 'Código copiado' : 'Copiar código de descuento'}
+          </span>
         </button>
         <span role="status" aria-live="polite" className="sr-only">
           {liveAnnouncement}
@@ -211,9 +219,11 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
               <a
                 href={phone.href}
                 aria-label={`Llamar al ${phone.display} para reservaciones en ${hotel.name}`}
-                className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/65 pb-0.5 font-sans text-base sm:text-[1.0625rem] tracking-[0.06em] text-cream hover:border-cream hover:text-antique-gold transition-colors tabular-nums font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
+                className="group inline-flex items-center justify-center min-h-[44px] not-italic font-sans text-base sm:text-[1.0625rem] tracking-[0.06em] text-cream hover:text-antique-gold transition-colors tabular-nums font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
               >
-                {phone.display}
+                <span className="border-b border-antique-gold/55 pb-0.5 transition-colors group-hover:border-cream">
+                  {phone.display}
+                </span>
               </a>
             </React.Fragment>
           ))}
@@ -225,9 +235,12 @@ const PartnerHotelCard: React.FC<PartnerHotelCardProps> = ({ hotel }) => {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="partner-hotel-website-link"
-            className="inline-flex items-center justify-center min-h-[44px] border-b border-antique-gold/65 pb-1 font-sans text-base sm:text-[1.0625rem] tracking-[0.04em] text-cream hover:border-cream hover:text-antique-gold transition-colors font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-antique-gold"
+            aria-label={`${hotel.websiteLabel} (se abre en una pestaña nueva)`}
+            className="group editorial-action-link text-antique-gold hover:text-cream focus-visible:outline-antique-gold"
           >
-            Reservar en {hotel.websiteLabel}
+            <span className="editorial-action-link-text border-antique-gold/55 group-hover:border-cream">
+              {hotel.websiteLabel}
+            </span>
           </a>
         </div>
       </div>

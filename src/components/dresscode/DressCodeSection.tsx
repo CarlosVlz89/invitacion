@@ -95,16 +95,18 @@ const DressCodeBlock: React.FC<DressCodeBlockProps> = ({
         {profile.editorialNote}
       </p>
 
-      {/* Enlace Editorial Subrayado 1px hacia Pinterest */}
+      {/* Enlace editorial en cursiva Cormorant Garamond sin flechas con subrayado fino 1px hacia Pinterest */}
       <div className="mt-6 flex justify-center">
         <a
           href={profile.pinterestUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={pinterestAriaLabel}
-          className="inline-flex items-center justify-center min-h-[44px] border-b border-burgundy/65 pb-1 text-[0.9375rem] sm:text-base uppercase tracking-[0.14em] text-burgundy hover:border-espresso hover:text-espresso transition-colors font-sans font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+          className="group editorial-action-link text-burgundy hover:text-[#3A0E14] focus-visible:outline-burgundy"
         >
-          {profile.pinterestLabel}
+          <span className="editorial-action-link-text border-burgundy/45 group-hover:border-burgundy">
+            {profile.pinterestLabel}
+          </span>
         </a>
       </div>
     </article>

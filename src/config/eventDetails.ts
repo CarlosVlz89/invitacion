@@ -299,8 +299,9 @@ export const EVENT_DETAILS: EventDetailsConfig = {
       editorialNote:
         'Con mucho cariño, les pedimos reservar el color blanco exclusivamente para la novia y el azul marino exclusivamente para el novio.',
       pinterestUrl: 'https://pin.it/acHfyfRiT',
-      pinterestLabel: 'Ver ideas',
-      pinterestAriaLabel: 'Ver ideas de etiqueta cocktail para Boda civil',
+      pinterestLabel: 'Ver inspiración en Pinterest',
+      pinterestAriaLabel:
+        'Ver inspiración en Pinterest para Boda civil, etiqueta cocktail (se abre en una pestaña nueva)',
     },
     religiousFormal: {
       id: 'formal-attire',
@@ -319,9 +320,11 @@ export const EVENT_DETAILS: EventDetailsConfig = {
       editorialNote:
         'Con mucho cariño, les pedimos reservar los tonos blanco y marfil exclusivamente para la novia y el color negro exclusivamente para el novio.',
       pinterestUrl: 'https://pin.it/3UI6ASAqb',
-      pinterestLabel: 'Ver ideas',
-      pinterestAriaLabel: 'Ver ideas de etiqueta formal para Boda religiosa',
-      genericPinterestAriaLabel: 'Ver ideas de etiqueta formal',
+      pinterestLabel: 'Ver inspiración en Pinterest',
+      pinterestAriaLabel:
+        'Ver inspiración en Pinterest para Boda religiosa, etiqueta formal (se abre en una pestaña nueva)',
+      genericPinterestAriaLabel:
+        'Ver inspiración en Pinterest de etiqueta formal (se abre en una pestaña nueva)',
     },
   },
   adultsOnlyPolicy: {
@@ -338,7 +341,7 @@ export const EVENT_DETAILS: EventDetailsConfig = {
       detailsNote:
         'Las reservaciones se realizan directamente vía WhatsApp Business del hotel.',
       whatsappBookingUrl: 'https://wa.me/message/PO63KQ22FUESM1?src=qr',
-      whatsappBookingLabel: 'Reservar por WhatsApp',
+      whatsappBookingLabel: 'Reservar por WhatsApp en Hotel Alma Boutique',
     },
     tierBPartnerHotel: {
       id: 'hosteria-las-quintas',
@@ -359,7 +362,7 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         { display: '777 135 9048', href: 'tel:+527771359048' },
       ],
       websiteUrl: 'https://hosterialasquintas.com.mx',
-      websiteLabel: 'hosterialasquintas.com.mx',
+      websiteLabel: 'Visitar sitio web de Hostería Las Quintas',
     },
   },
   gifts: {
