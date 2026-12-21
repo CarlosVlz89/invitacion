@@ -25,8 +25,10 @@
   --accent-burgundy-hover: #3E0E15;
   --accent-olive: #3C4224;
   --surface-parchment: #EAE2D3;
+  --surface-sage-linen: #EBEDE6;
   --surface-olive-deep: #3D4433;
   --accent-antique-gold: #E6D2A2;
+  --accent-old-gold-line: #8C7248;
   --surface-olive-envelope: #555F36;
   --surface-olive-envelope-dark: #454E2B;
   --swatch-sage: #7A8463;
@@ -43,8 +45,10 @@
   --accent-burgundy-hover-rgb: 62 14 21;
   --accent-olive-rgb: 60 66 36;
   --surface-parchment-rgb: 234 226 211;
+  --surface-sage-linen-rgb: 235 237 230;
   --surface-olive-deep-rgb: 61 68 51;
   --accent-antique-gold-rgb: 230 210 162;
+  --accent-old-gold-line-rgb: 140 114 72;
   --surface-olive-envelope-rgb: 85 95 54;
   --surface-olive-envelope-dark-rgb: 69 78 43;
   --swatch-sage-rgb: 122 132 99;
@@ -127,6 +131,26 @@
     border-bottom: 1px solid rgba(196, 184, 164, 0.65);
   }
 
+  /* Banda full-bleed Lino Salvia Pálido (~#EBEDE6) con fibra real de algodón desaturada en multiply (0 KB extra) */
+  .editorial-sage-linen-band {
+    background-color: #F0F2EB;
+    border-top: 1px solid rgba(61, 68, 51, 0.15);
+    border-bottom: 1px solid rgba(61, 68, 51, 0.15);
+  }
+
+  .editorial-sage-linen-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url('./assets/images/cotton-paper-tile.webp');
+    background-repeat: repeat;
+    background-size: 420px 420px;
+    filter: saturate(0) brightness(1.05);
+    mix-blend-mode: multiply;
+    opacity: 0.72;
+  }
+
   /* Banda full-bleed Verde Oliva Profundo (~#3D4433) con fibra real de algodón en eco al sobre C00 */
   .editorial-olive-band {
     background-color: #414836;
@@ -161,6 +185,49 @@
     text-shadow:
       0 1px 0 rgba(255, 255, 255, 0.78),
       0 -0.5px 0 rgba(45, 35, 30, 0.16);
+  }
+
+  /* Letterpress hundido 1px nítido para títulos Pinyon Script sobre papel claro (sin desenfoque) */
+  .editorial-letterpress-on-light {
+    text-shadow:
+      0 1px 0 rgba(255, 252, 245, 0.72),
+      0 -0.5px 0 rgba(25, 20, 16, 0.14);
+  }
+
+  /* Letterpress hundido 1px nítido para tinta crema sobre banda oscura Verde Oliva */
+  .editorial-letterpress-on-dark {
+    text-shadow:
+      0 -1px 0 rgba(16, 20, 12, 0.45),
+      0 1px 0 rgba(235, 240, 224, 0.08);
+  }
+
+  /* Numerales romanos I–VI en relieve en seco (blind emboss) en flujo normal sobre cada encabezado */
+  .editorial-roman-emboss-light {
+    color: rgba(235, 229, 217, 0.78);
+    text-shadow:
+      -1px -1px 0.75px rgba(255, 253, 248, 0.92),
+      1px 1.25px 1.5px rgba(58, 50, 42, 0.24);
+  }
+
+  .editorial-roman-emboss-parchment {
+    color: rgba(226, 217, 201, 0.8);
+    text-shadow:
+      -1px -1px 0.75px rgba(252, 248, 239, 0.86),
+      1px 1.25px 1.5px rgba(58, 48, 38, 0.26);
+  }
+
+  .editorial-roman-emboss-sage {
+    color: rgba(227, 230, 222, 0.82);
+    text-shadow:
+      -1px -1px 0.75px rgba(252, 254, 249, 0.9),
+      1px 1.25px 1.5px rgba(48, 56, 42, 0.25);
+  }
+
+  .editorial-roman-emboss-olive {
+    color: rgba(61, 68, 51, 0.88);
+    text-shadow:
+      -1px -1px 0.75px rgba(230, 236, 218, 0.22),
+      1px 1.25px 1.5px rgba(14, 18, 10, 0.5);
   }
 
   /* Grabado / Termografía (micro-relieve elevado) en caligrafía Pinyon Script sobre crema */
@@ -522,6 +589,7 @@
     }
 
     .editorial-parchment-band,
+    .editorial-sage-linen-band,
     .editorial-olive-band {
       background-image: none;
       background-blend-mode: normal;
@@ -530,7 +598,15 @@
       border-color: CanvasText;
     }
 
+    .editorial-sage-linen-band::before,
     .editorial-olive-band::before {
+      display: none;
+    }
+
+    .editorial-roman-emboss-light,
+    .editorial-roman-emboss-parchment,
+    .editorial-roman-emboss-sage,
+    .editorial-roman-emboss-olive {
       display: none;
     }
 
@@ -545,6 +621,8 @@
     }
 
     .editorial-letterpress,
+    .editorial-letterpress-on-light,
+    .editorial-letterpress-on-dark,
     .editorial-engraving {
       text-shadow: none;
     }

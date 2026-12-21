@@ -9,7 +9,10 @@ import {
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { copyToClipboard } from '../../utils/clipboard';
 import { useToast } from '../common/ToastProvider';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -276,10 +279,11 @@ export const LodgingSection: React.FC = () => {
           </div>
         )}
 
+        <EditorialRomanNumeral numeral="IV" surface="olive" className="mb-3" />
         <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-antique-gold font-sans font-semibold">
           Logística y Estancia
         </p>
-        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-cream font-normal leading-[1.12] text-balance">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-cream editorial-letterpress-on-dark font-normal leading-[1.12] text-balance">
           Hospedaje
         </h2>
         <div

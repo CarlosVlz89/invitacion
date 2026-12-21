@@ -32,7 +32,10 @@ import { downloadWeddingDigitalPass } from '../../utils/digitalPass';
 import { useToast } from '../common/ToastProvider';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { EVENT_DETAILS } from '../../config/eventDetails';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -368,16 +371,21 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
               data-testid="rsvp-participation-card"
               className="flex flex-col items-center text-center space-y-6"
             >
-              <div className="flex flex-col items-center">
-                <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
+              <div className="flex flex-col items-center pt-3 sm:pt-4">
+                <EditorialRomanNumeral
+                  numeral="VI"
+                  surface="light"
+                  className="mb-3"
+                />
+                <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-burgundy editorial-letterpress font-sans font-semibold">
                   Con Especial Cariño
                 </p>
-                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-burgundy editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
                   Participación de Boda
                 </h2>
                 <div
                   aria-hidden="true"
-                  className="mt-4 w-px h-8 editorial-debossed-rule-y mx-auto"
+                  className="mt-4 w-px h-8 bg-burgundy/35 mx-auto"
                 />
               </div>
 
@@ -409,16 +417,21 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
           ) : (
             <>
               {/* Encabezado de Sección RSVP */}
-              <div className="flex flex-col items-center text-center mb-8">
+              <div className="flex flex-col items-center text-center pt-3 sm:pt-4 mb-8">
+                <EditorialRomanNumeral
+                  numeral="VI"
+                  surface="light"
+                  className="mb-3"
+                />
                 <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.24em] text-burgundy editorial-letterpress font-sans font-semibold">
                   RSVP
                 </p>
-                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+                <h2 className="mt-2 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-burgundy editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
                   Confirmación de Asistencia
                 </h2>
                 <div
                   aria-hidden="true"
-                  className="mt-4 w-px h-8 editorial-debossed-rule-y mx-auto"
+                  className="mt-4 w-px h-8 bg-burgundy/35 mx-auto"
                 />
                 <p
                   data-testid="rsvp-deadline"

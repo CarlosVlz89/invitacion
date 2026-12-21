@@ -4,7 +4,10 @@ import { useGuest } from '../../context/GuestContext';
 import { DressCodeProfile, EVENT_DETAILS } from '../../config/eventDetails';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { BlindEmbossMargins } from '../editorial/BlindEmbossMargins';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -137,7 +140,12 @@ export const DressCodeSection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
-        <h2 className="font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+        <EditorialRomanNumeral
+          numeral="III"
+          surface="parchment"
+          className="mb-2"
+        />
+        <h2 className="font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-burgundy editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
           {dressCode.title}
         </h2>
         <div

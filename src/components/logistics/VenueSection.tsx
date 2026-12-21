@@ -4,7 +4,10 @@ import { useGuest } from '../../context/GuestContext';
 import { EVENT_DETAILS, VenueMoment } from '../../config/eventDetails';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { BlindEmbossMargins } from '../editorial/BlindEmbossMargins';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -61,6 +64,8 @@ export const VenueSection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
+        <EditorialRomanNumeral numeral="I" surface="light" className="mb-2.5" />
+
         {/* Detalle botánico minimalista: rama de olivo monolinea en verde oliva */}
         <svg
           aria-hidden="true"
@@ -70,7 +75,7 @@ export const VenueSection: React.FC = () => {
           strokeWidth="0.9"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-24 h-6 mb-3 text-olive-deep/45 select-none pointer-events-none"
+          className="w-24 h-6 mb-2.5 text-olive-deep/45 select-none pointer-events-none"
         >
           <path d="M8 18 C 28 11, 68 11, 88 18" />
           <path d="M25 14 C 22 7, 29 5, 33 12" />
@@ -83,7 +88,7 @@ export const VenueSection: React.FC = () => {
         <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
           Dónde y Cuándo
         </p>
-        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-olive-deep editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
           Ubicación
         </h2>
         <div

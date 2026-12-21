@@ -4,7 +4,10 @@ import { useGuest } from '../../context/GuestContext';
 import { EVENT_DETAILS, ItineraryMilestone } from '../../config/eventDetails';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { BlindEmbossMargins } from '../editorial/BlindEmbossMargins';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -125,10 +128,11 @@ export const ItinerarySection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
+        <EditorialRomanNumeral numeral="II" surface="light" className="mb-3" />
         <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-burgundy editorial-letterpress font-sans font-semibold">
           Programa de Celebración
         </p>
-        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-burgundy editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
           Itinerario
         </h2>
         <div aria-hidden="true" className="mt-5 w-px h-10 bg-burgundy/40 mx-auto" />

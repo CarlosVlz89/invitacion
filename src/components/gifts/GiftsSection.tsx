@@ -3,7 +3,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { EVENT_DETAILS } from '../../config/eventDetails';
 import { copyToClipboard } from '../../utils/clipboard';
 import { useToast } from '../common/ToastProvider';
-import { EditorialSurface } from '../editorial/EditorialSurface';
+import {
+  EditorialRomanNumeral,
+  EditorialSurface,
+} from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -57,7 +60,7 @@ export const GiftsSection: React.FC = () => {
   return (
     <EditorialSurface
       as="section"
-      variant="paper-ivory"
+      variant="sage-linen"
       id="regalos"
       className="w-full py-20 md:py-28 px-4 sm:px-6 scroll-mt-16"
       contentClassName="w-full max-w-3xl mx-auto"
@@ -72,15 +75,16 @@ export const GiftsSection: React.FC = () => {
         }}
         className="flex flex-col items-center text-center"
       >
-        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-mocha editorial-letterpress font-sans font-medium">
+        <EditorialRomanNumeral numeral="V" surface="sage" className="mb-3" />
+        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
           Detalle de Bodas
         </p>
-        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-espresso editorial-engraving font-normal leading-[1.12] text-balance">
+        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-olive-deep editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
           Mesa de Regalos
         </h2>
         <div
           aria-hidden="true"
-          className="mt-5 w-px h-10 editorial-debossed-rule-y mx-auto"
+          className="mt-5 w-px h-10 bg-olive-deep/35 mx-auto"
         />
 
         <p className="mt-6 max-w-xl font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
@@ -88,7 +92,7 @@ export const GiftsSection: React.FC = () => {
         </p>
 
         {/* Filas Editoriales Abiertas de Tiendas con Divisores 1px y Acento Oliva */}
-        <ul className="mt-10 w-full border-y border-divider divide-y divide-divider text-left">
+        <ul className="mt-10 w-full border-y border-olive-deep/20 divide-y divide-olive-deep/20 text-left">
           {gifts.registries.map((registry) => (
             <li
               key={registry.id}
@@ -102,7 +106,7 @@ export const GiftsSection: React.FC = () => {
                   <span className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal">
                     {registry.subtitle}
                   </span>
-                  <span aria-hidden="true" className="text-divider">
+                  <span aria-hidden="true" className="text-olive-deep/35">
                     ·
                   </span>
                   <span className="text-[0.9375rem] sm:text-base tracking-[0.06em] text-olive-deep font-sans font-semibold tabular-nums">
@@ -124,24 +128,24 @@ export const GiftsSection: React.FC = () => {
           ))}
         </ul>
 
-        {/* Separador fino superior + Datos Bancarios Santander con filete izquierdo 2px borgoña (sin tarjeta) */}
+        {/* Separador fino oro viejo + Datos Bancarios Santander con filete izquierdo 2px oro viejo (cero borgoña sobre lino salvia) */}
         <div
           aria-hidden="true"
-          className="my-12 w-full max-w-xl h-px bg-burgundy/20 mx-auto"
+          className="my-12 w-full max-w-xl h-px bg-old-gold/40 mx-auto"
         />
 
         <div
           data-testid="bank-transfer-block"
-          className="w-full max-w-xl mx-auto border-l-2 border-burgundy/55 pl-5 sm:pl-7 py-1 text-left"
+          className="w-full max-w-xl mx-auto border-l-2 border-old-gold/65 pl-5 sm:pl-7 py-1 text-left"
         >
-          <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-burgundy editorial-letterpress font-sans font-semibold">
+          <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
             Transferencia Bancaria o Depósito
           </p>
           <p className="mt-2.5 font-sans text-base sm:text-[1.0625rem] text-mocha tracking-normal leading-[1.7] text-pretty">
             {bankTransfer.introNote}
           </p>
 
-          <dl className="mt-6 divide-y divide-burgundy/15 border-y border-burgundy/15">
+          <dl className="mt-6 divide-y divide-olive-deep/15 border-y border-olive-deep/15">
             <div className="py-3.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <dt className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.16em] text-mocha font-sans font-medium">
                 Banco
@@ -180,10 +184,10 @@ export const GiftsSection: React.FC = () => {
                     'No fue posible copiar la CLABE. Por favor selecciónala manualmente.',
                   )
                 }
-                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep ${
                   copiedField === 'clabe'
-                    ? 'border-olive text-olive focus-visible:outline-olive'
-                    : 'border-burgundy/70 text-burgundy hover:border-espresso hover:text-espresso focus-visible:outline-burgundy'
+                    ? 'border-olive text-olive'
+                    : 'border-olive-deep/70 text-olive-deep hover:border-espresso hover:text-espresso'
                 }`}
               >
                 {copiedField === 'clabe' ? 'CLABE copiada' : 'Copiar CLABE'}
@@ -210,10 +214,10 @@ export const GiftsSection: React.FC = () => {
                     'No fue posible copiar el número de cuenta. Por favor selecciónalo manualmente.',
                   )
                 }
-                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                className={`self-start sm:self-center inline-flex items-center justify-center min-h-[44px] border-b pb-0.5 text-[0.9375rem] sm:text-base uppercase tracking-[0.12em] transition-colors font-sans font-medium shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive-deep ${
                   copiedField === 'cuenta'
-                    ? 'border-olive text-olive focus-visible:outline-olive'
-                    : 'border-burgundy/70 text-burgundy hover:border-espresso hover:text-espresso focus-visible:outline-burgundy'
+                    ? 'border-olive text-olive'
+                    : 'border-olive-deep/70 text-olive-deep hover:border-espresso hover:text-espresso'
                 }`}
               >
                 {copiedField === 'cuenta' ? 'Cuenta copiada' : 'Copiar cuenta'}

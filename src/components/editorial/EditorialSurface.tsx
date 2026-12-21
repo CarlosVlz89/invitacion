@@ -7,9 +7,41 @@ import {
 export type EditorialSurfaceVariant =
   | 'paper-ivory'
   | 'parchment'
+  | 'sage-linen'
   | 'olive-deep'
   | 'relief-dark'
   | 'letterpress-card';
+
+export type EditorialRomanSurface = 'light' | 'parchment' | 'sage' | 'olive';
+
+export interface EditorialRomanNumeralProps {
+  numeral: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
+  surface: EditorialRomanSurface;
+  className?: string;
+}
+
+export const EditorialRomanNumeral: React.FC<EditorialRomanNumeralProps> = ({
+  numeral,
+  surface,
+  className = '',
+}) => {
+  const surfaceClassMap: Record<EditorialRomanSurface, string> = {
+    light: 'editorial-roman-emboss-light',
+    parchment: 'editorial-roman-emboss-parchment',
+    sage: 'editorial-roman-emboss-sage',
+    olive: 'editorial-roman-emboss-olive',
+  };
+
+  return (
+    <span
+      aria-hidden="true"
+      data-testid={`section-roman-${numeral}`}
+      className={`block pointer-events-none select-none font-display font-normal text-[2.5rem] sm:text-[3rem] leading-none tracking-[0.14em] pl-[0.14em] ${surfaceClassMap[surface]} ${className}`}
+    >
+      {numeral}
+    </span>
+  );
+};
 
 export type EditorialSurfaceElement = 'section' | 'div' | 'article' | 'header';
 
@@ -47,6 +79,8 @@ export const EditorialSurface: React.FC<EditorialSurfaceProps> = ({
       'relative bg-cream editorial-cotton-paper text-espresso border-y border-divider/80 overflow-hidden isolate',
     parchment:
       'relative editorial-parchment-band text-espresso overflow-hidden isolate',
+    'sage-linen':
+      'relative editorial-sage-linen-band text-espresso overflow-hidden isolate',
     'olive-deep':
       'relative editorial-olive-band text-cream overflow-hidden isolate',
     'relief-dark':
