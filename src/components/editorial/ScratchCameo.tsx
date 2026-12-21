@@ -1,9 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { getEditorialAsset } from '../../config/editorialAssets';
 import { MonogramMG } from './MonogramMG';
 
-const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SILK_VEIL_SPRING_CONFIG = {
+  stiffness: 110,
+  damping: 24,
+  mass: 0.35,
+} as const;
 
 export const ScratchCameo: React.FC = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -15,30 +25,29 @@ export const ScratchCameo: React.FC = () => {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start end', 'end start'],
+    offset: ['start 85%', 'center 48%'],
   });
-  const parallaxY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
+
+  const smoothProgress = useSpring(scrollYProgress, SILK_VEIL_SPRING_CONFIG);
+
+  const veilOpacity = useTransform(smoothProgress, [0.05, 0.9], [0.82, 0]);
+  const photoScale = useTransform(smoothProgress, [0, 1], [1.045, 1]);
+  const photoOpacity = useTransform(smoothProgress, [0, 0.45], [0.78, 1]);
 
   return (
     <figure
       ref={containerRef}
-      data-testid="arch-photo-figure"
-      className="relative mx-auto w-[264px] sm:w-[296px] max-w-full aspect-[3/4] rounded-t-full rounded-b-[4px] overflow-hidden bg-burgundy-hover editorial-arch-shadow isolate"
+      data-testid="portrait-photo-figure"
+      className="relative w-full max-w-[290px] sm:max-w-[340px] mx-auto p-2.5 sm:p-3 border border-[#E6D2A2]/40 bg-transparent editorial-portrait-frame"
     >
-      {/* Micro-paralaje vertical sutil en GPU (desactivado con prefers-reduced-motion) */}
-      <motion.div
-        style={prefersReducedMotion ? undefined : { y: parallaxY }}
-        className="w-full h-full transform-gpu will-change-transform"
-      >
-        {/* Revelado analógico tipo darkroom al entrar en vista */}
+      {/* Ventana fotográfica vertical 4:5 apoyada directamente sobre el borgoña */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#350D13] editorial-portrait-shadow">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0.88, scale: 1.05 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{
-            duration: prefersReducedMotion ? 0 : 1.25,
-            ease: EDITORIAL_EASE,
-          }}
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { scale: photoScale, opacity: photoOpacity }
+          }
           className="w-full h-full transform-gpu will-change-transform"
         >
           {cameoSrc ? (
@@ -50,11 +59,7 @@ export const ScratchCameo: React.FC = () => {
               loading="lazy"
               decoding="async"
               onError={() => setPhotoFailed(true)}
-              className={
-                prefersReducedMotion
-                  ? 'block w-full h-full object-cover object-center select-none'
-                  : 'block w-full h-full object-cover object-center select-none scale-[1.09]'
-              }
+              className="block w-full h-full object-cover object-[50%_30%] select-none editorial-fineart-photo-warm"
             />
           ) : (
             <div className="w-full h-full editorial-cameo-placeholder flex flex-col items-center justify-center px-6 py-8 text-espresso select-none">
@@ -68,30 +73,17 @@ export const ScratchCameo: React.FC = () => {
             </div>
           )}
         </motion.div>
-      </motion.div>
 
-      {/* Hoja translúcida de papel vegetal que se desliza automáticamente al hacer scroll */}
-      {!prefersReducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          data-testid="arch-vellum-veil"
-          initial={{ x: '0%', y: '0%', rotate: 0, opacity: 0.92 }}
-          whileInView={{ x: '105%', y: '-4%', rotate: 3, opacity: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 1.35, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute inset-0 z-10 origin-top-right editorial-vellum-veil transform-gpu will-change-transform"
-        />
-      )}
-
-      {/* Doble filete interior finísimo en oro viejo abrazando la fotografía */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-[8px] z-20 rounded-t-full rounded-b-[2px] border border-[#E6D2A2]/55 editorial-arch-hairline"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-[13px] z-20 rounded-t-full rounded-b-[1px] border border-[#E6D2A2]/25 editorial-arch-hairline"
-      />
+        {/* Velo uniforme translúcido de papel de seda ligado al scroll (omitido en reduced-motion) */}
+        {!prefersReducedMotion && (
+          <motion.div
+            aria-hidden="true"
+            data-testid="portrait-silk-veil"
+            style={{ opacity: veilOpacity }}
+            className="pointer-events-none absolute inset-0 z-10 editorial-silk-veil transform-gpu will-change-transform"
+          />
+        )}
+      </div>
     </figure>
   );
 };

@@ -98,8 +98,8 @@ export const CountdownBand: React.FC = () => {
           {emotiveSubtitle}
         </p>
 
-        {/* Medallón Interactivo Scratch-to-Reveal Integrado en la Banda Oscura */}
-        <div className="mt-12 sm:mt-14 w-full flex flex-col items-center">
+        {/* Retrato editorial 4:5 con filete fino en oro viejo y revelado uniforme al scroll */}
+        <div className="relative mt-11 sm:mt-14 w-full flex flex-col items-center">
           <ScratchCameo />
         </div>
       </motion.div>

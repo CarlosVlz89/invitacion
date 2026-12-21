@@ -548,31 +548,25 @@
     mask-image: linear-gradient(to top, #000 72%, transparent 100%);
   }
 
-  /* Sombra ambiental editorial para el marco en arco sobre Deep Burgundy */
-  .editorial-arch-shadow {
+  /* Sombra profunda suave para el retrato abierto sobre Deep Burgundy (#4F141C) */
+  .editorial-portrait-shadow {
     box-shadow:
-      0 26px 56px -14px rgba(24, 5, 8, 0.6),
-      0 10px 24px -8px rgba(24, 5, 8, 0.4),
-      0 0 0 1px rgba(230, 210, 162, 0.22);
+      0 22px 44px rgba(15, 3, 6, 0.48),
+      0 6px 14px rgba(15, 3, 6, 0.3);
   }
 
-  /* Hoja protectora translúcida de papel vegetal (albanene) sobre el marco en arco */
-  .editorial-vellum-veil {
-    background-color: rgba(242, 236, 225, 0.72);
-    background-image:
-      linear-gradient(
-        122deg var(--in-oklab),
-        rgba(250, 247, 241, 0.56) 0%,
-        rgba(242, 236, 225, 0.16) 44%,
-        rgba(250, 247, 241, 0.44) 56%,
-        rgba(230, 222, 200, 0.34) 100%
-      ),
-      radial-gradient(rgba(45, 35, 30, 0.025) 0.75px, transparent 0.75px);
-    background-size: 100% 100%, 16px 16px;
-    border-left: 1px solid rgba(250, 247, 241, 0.75);
-    box-shadow: -12px 0 28px -12px rgba(24, 5, 8, 0.32);
-    backdrop-filter: blur(2.5px);
-    -webkit-backdrop-filter: blur(2.5px);
+  /* Tratamiento cálido discreto sobre retrato editorial en blanco y negro */
+  .editorial-fineart-photo-warm {
+    filter: sepia(0.14) contrast(1.03) brightness(0.99);
+  }
+
+  /* Velo uniforme translúcido de papel de seda cálido (se disuelve parejo por opacidad al scroll) */
+  .editorial-silk-veil {
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(242, 236, 225, 0.62) 0%,
+      rgba(79, 20, 28, 0.54) 100%
+    );
   }
 
   /* Placeholder editorial crema cálido para el medallón */
@@ -709,16 +703,19 @@
       display: none;
     }
 
-    .editorial-arch-shadow {
-      border: 2px solid CanvasText;
-      box-shadow: none;
-    }
-
-    .editorial-arch-hairline {
+    .editorial-portrait-frame {
       border-color: CanvasText;
     }
 
-    .editorial-vellum-veil {
+    .editorial-portrait-shadow {
+      box-shadow: none;
+    }
+
+    .editorial-fineart-photo-warm {
+      filter: none;
+    }
+
+    .editorial-silk-veil {
       display: none;
     }
 
