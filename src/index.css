@@ -403,6 +403,53 @@
       drop-shadow(0 13px 20px rgba(15, 20, 9, 0.22));
   }
 
+  /* Destello especular diagonal enmascarado píxel a píxel a la silueta orgánica de la cera (C00) */
+  .editorial-seal-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    -webkit-mask-image: url('./assets/images/wax-seal-burgundy.webp');
+    mask-image: url('./assets/images/wax-seal-burgundy.webp');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .editorial-seal-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0);
+    background-image: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(250, 243, 224, 0.38) 46%,
+      rgba(230, 210, 162, 0.48) 54%,
+      transparent 72%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial-seal-sheen::after {
+      will-change: transform, opacity;
+      animation: editorial-seal-sheen-sweep 5.8s ease-in-out 0.6s infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-seal-sheen,
+    .editorial-seal-sheen::after {
+      display: none;
+      animation: none;
+    }
+  }
+
   /* Sombra cálida de contacto para el sello de lacre sobre papel algodón crema (#F2ECE1) */
   .editorial-wax-seal-on-paper {
     filter:
@@ -560,13 +607,10 @@
     filter: sepia(0.14) contrast(1.03) brightness(0.99);
   }
 
-  /* Velo uniforme translúcido de papel de seda cálido (se disuelve parejo por opacidad al scroll) */
-  .editorial-silk-veil {
-    background: radial-gradient(
-      circle at 50% 42%,
-      rgba(242, 236, 225, 0.62) 0%,
-      rgba(79, 20, 28, 0.54) 100%
-    );
+  /* Capa desenfocada estática GPU para efecto rack focus (sin animar filter: blur) */
+  .editorial-rackfocus-blur-layer {
+    filter: sepia(0.14) contrast(1.03) brightness(0.95) blur(11px);
+    transform: scale(1.08) translateZ(0);
   }
 
   /* Placeholder editorial crema cálido para el medallón */
@@ -683,6 +727,17 @@
       filter: none;
     }
 
+    .editorial-seal-sheen,
+    .editorial-seal-sheen::after {
+      display: none;
+      animation: none;
+    }
+
+    .editorial-seal-button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 4px;
+    }
+
     .editorial-envelope-letterpress {
       color: CanvasText;
       text-shadow: none;
@@ -715,8 +770,9 @@
       filter: none;
     }
 
-    .editorial-silk-veil {
+    .editorial-rackfocus-blur-layer {
       display: none;
+      filter: none;
     }
 
     .editorial-botanical-fade-top,
@@ -757,5 +813,23 @@
     .editorial-eq-bar-3 {
       animation: bounce 1s infinite 200ms;
     }
+  }
+}
+
+@keyframes editorial-seal-sheen-sweep {
+  0% {
+    transform: translate3d(-135%, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    transform: translate3d(135%, 0, 0);
+    opacity: 0;
   }
 }

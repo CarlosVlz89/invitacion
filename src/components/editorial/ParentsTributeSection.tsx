@@ -42,7 +42,7 @@ export const ParentsTributeSection: React.FC = () => {
       variant="paper-ivory"
       id="bendicion"
       className="w-full py-20 md:py-28 px-4 sm:px-6 scroll-mt-16"
-      contentClassName="w-full max-w-3xl mx-auto"
+      contentClassName="w-full max-w-4xl mx-auto"
     >
       <motion.div
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
@@ -68,24 +68,42 @@ export const ParentsTributeSection: React.FC = () => {
           className="mt-6 w-px h-10 editorial-debossed-rule-y mx-auto"
         />
 
-        <div className="mt-10 w-full grid grid-cols-1 md:grid-cols-2 border-y border-divider divide-y md:divide-y-0 md:divide-x divide-divider">
+        <div className="mt-10 w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 border-y border-divider divide-y md:divide-y-0 md:divide-x divide-divider">
           <ParentColumn group={protocol.brideParents} />
           <ParentColumn group={protocol.groomParents} />
         </div>
 
-        {/* Padrinos: se omite completamente del DOM mientras permanezca vacío */}
-        {protocol.godparents.length > 0 && (
-          <div className="mt-10 flex flex-col items-center text-center">
-            <h3 className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
-              Nuestros Padrinos
+        {/* Subsección editorial abierta: Nuestros padrinos */}
+        {protocol.godparents.pairs.length > 0 && (
+          <div
+            data-testid="godparents-subsection"
+            className="mt-14 md:mt-16 w-full flex flex-col items-center text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="w-24 h-px bg-[#8C7248]/55 mx-auto"
+            />
+
+            <h3 className="mt-10 font-display text-[1.625rem] sm:text-[1.9375rem] md:text-[2.125rem] text-espresso editorial-letterpress font-normal leading-snug text-balance">
+              {protocol.godparents.title}
             </h3>
-            <ul className="mt-4 space-y-2.5">
-              {protocol.godparents.map((person) => (
+
+            <p className="mt-3.5 max-w-xl font-display italic text-[1.0625rem] sm:text-[1.125rem] text-mocha tracking-normal leading-[1.65] text-pretty">
+              {protocol.godparents.introQuote}
+            </p>
+
+            <ul className="mt-10 w-full grid grid-cols-1 md:grid-cols-3 gap-y-8 md:gap-y-0 md:divide-x md:divide-divider">
+              {protocol.godparents.pairs.map((pair) => (
                 <li
-                  key={person.name}
-                  className="font-display text-[1.45rem] sm:text-[1.65rem] text-espresso editorial-letterpress font-normal leading-snug"
+                  key={pair.id}
+                  className="px-4 sm:px-6 py-1 md:py-2 flex flex-col items-center text-center"
                 >
-                  {person.name}
+                  <span className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.16em] text-olive editorial-letterpress font-sans font-semibold">
+                    {pair.roleLabel}
+                  </span>
+                  <p className="mt-2.5 font-display text-[1.1875rem] sm:text-[1.25rem] text-espresso editorial-letterpress font-normal leading-snug text-balance">
+                    {pair.names}
+                  </p>
                 </li>
               ))}
             </ul>

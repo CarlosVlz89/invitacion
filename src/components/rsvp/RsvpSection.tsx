@@ -76,7 +76,7 @@ function buildDefaultFormValues(guest: Guest): RsvpFormValues {
     estado: isDeclined ? 'Declinado' : 'Confirmado',
     asistentesConfirmados: isDeclined ? 0 : initialAttendees.length,
     acompanantes: isDeclined ? [] : initialAttendees,
-    correo: guest.correo ?? '',
+    correo: isDeclined ? '' : (guest.correo ?? ''),
     restricciones: guest.restricciones ?? '',
     cancionSugerida: guest.cancionSugerida ?? '',
   };
@@ -153,6 +153,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
     handleSubmit,
     watch,
     setValue,
+    clearErrors,
     reset,
     formState: { errors },
   } = useForm<RsvpFormValues>({
@@ -208,6 +209,18 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
     } else {
       setValue('estado', 'Declinado', { shouldValidate: false });
       setValue('asistentesConfirmados', 0, { shouldValidate: false });
+      setValue('correo', '', {
+        shouldValidate: false,
+        shouldDirty: false,
+        shouldTouch: false,
+      });
+      clearErrors([
+        'correo',
+        'acompanantes',
+        'asistentesConfirmados',
+        'restricciones',
+        'cancionSugerida',
+      ]);
     }
   };
 
@@ -223,7 +236,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
       estado: values.estado,
       asistentesConfirmados: isConfirmed ? clampedNames.length : 0,
       nombresAcompanantes: clampedNames,
-      correo: values.correo ?? '',
+      correo: isConfirmed ? (values.correo ?? '') : '',
       restricciones: isConfirmed ? (values.restricciones ?? '') : '',
       cancionSugerida: isConfirmed ? (values.cancionSugerida ?? '') : '',
     };
@@ -929,49 +942,55 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({ onOpenLookup }) => {
                           </p>
                         )}
                       </div>
+
+                      {/* Correo Electrónico (Opcional — Exclusivo para «Sí asisto») */}
+                      <div>
+                        <label
+                          htmlFor={emailFieldId}
+                          className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1"
+                        >
+                          Correo electrónico (opcional)
+                        </label>
+                        <p
+                          id={emailHintId}
+                          className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal leading-[1.6] mb-1.5"
+                        >
+                          Para enviarte tu confirmación y recordatorios.
+                        </p>
+                        <input
+                          id={emailFieldId}
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          enterKeyHint="done"
+                          maxLength={120}
+                          placeholder="Ej. nombre@correo.com"
+                          aria-invalid={errors.correo ? 'true' : 'false'}
+                          aria-describedby={
+                            errors.correo
+                              ? `${emailHintId} ${emailErrorId}`
+                              : emailHintId
+                          }
+                          {...register('correo')}
+                          className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
+                            errors.correo ? 'border-burgundy' : 'border-muted'
+                          }`}
+                        />
+                        {errors.correo?.message && (
+                          <p
+                            id={emailErrorId}
+                            data-testid="rsvp-email-error"
+                            className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
+                          >
+                            {errors.correo.message}
+                          </p>
+                        )}
+                      </div>
                     </>
                   )}
-
-                  {/* Correo Electrónico (Opcional — Confirmación y Recordatorios) */}
-                  <div>
-                    <label
-                      htmlFor={emailFieldId}
-                      className="block text-[0.8125rem] sm:text-sm uppercase tracking-[0.14em] text-espresso font-sans font-semibold mb-1"
-                    >
-                      Correo electrónico (opcional)
-                    </label>
-                    <p
-                      id={emailHintId}
-                      className="font-sans text-[0.9375rem] sm:text-base text-mocha tracking-normal leading-[1.6] mb-1.5"
-                    >
-                      Para enviarte tu confirmación y recordatorios.
-                    </p>
-                    <input
-                      id={emailFieldId}
-                      type="email"
-                      autoComplete="email"
-                      maxLength={120}
-                      placeholder="Ej. nombre@correo.com"
-                      aria-invalid={errors.correo ? 'true' : 'false'}
-                      aria-describedby={
-                        errors.correo
-                          ? `${emailHintId} ${emailErrorId}`
-                          : emailHintId
-                      }
-                      {...register('correo')}
-                      className={`w-full min-h-[48px] px-1 py-2.5 rounded-none border-0 border-b bg-transparent text-base text-espresso font-sans tracking-normal placeholder:text-muted focus:border-burgundy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy ${
-                        errors.correo ? 'border-burgundy' : 'border-muted'
-                      }`}
-                    />
-                    {errors.correo?.message && (
-                      <p
-                        id={emailErrorId}
-                        className="mt-2 font-sans text-[0.9375rem] text-burgundy font-medium leading-relaxed"
-                      >
-                        {errors.correo.message}
-                      </p>
-                    )}
-                  </div>
 
                   {/* Botón Principal de Envío (Deep Burgundy #4F141C) */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">

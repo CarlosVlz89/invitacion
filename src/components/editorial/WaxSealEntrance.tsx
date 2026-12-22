@@ -6,9 +6,15 @@ import envelopeLowerBody from '../../assets/images/envelope-lower-body.webp';
 import envelopeTopLining from '../../assets/images/envelope-top-lining.webp';
 import waxSealImg from '../../assets/images/wax-seal-burgundy.webp';
 
-const FLAP_EASE: [number, number, number, number] = [0.42, 0.04, 0.22, 1];
-const EXIT_EASE: [number, number, number, number] = [0.35, 0, 0.2, 1];
-const FULL_FALLBACK_TIMEOUT_MS = 1480;
+const FLAP_EASE: [number, number, number, number] = [0.42, 0.02, 0.35, 1];
+const EXIT_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
+
+const FLAP_DELAY_S = 0.04;
+const FLAP_DURATION_S = 1.45;
+const EXIT_DELAY_S = 1.25;
+const EXIT_DURATION_S = 0.65;
+
+const FULL_FALLBACK_TIMEOUT_MS = 2150;
 const REDUCED_FALLBACK_TIMEOUT_MS = 480;
 
 export const WaxSealEntrance: React.FC = () => {
@@ -67,7 +73,7 @@ export const WaxSealEntrance: React.FC = () => {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Sobre de invitación de boda de Montse y Gerardo"
+      aria-label="Sobre de invitación de boda de Montserrat y Gerardo"
       data-testid="wax-seal-entrance"
       initial={{ opacity: 1 }}
       animate={
@@ -87,7 +93,7 @@ export const WaxSealEntrance: React.FC = () => {
         isOpening ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Fondo exterior verde oliva profundo mate sincronizado con Tiempo 2 (0.44s - 1.28s) */}
+      {/* Fondo exterior verde oliva profundo mate sincronizado con salida ágil (1.25s - 1.90s) */}
       <motion.div
         aria-hidden="true"
         data-testid="envelope-backdrop"
@@ -96,14 +102,14 @@ export const WaxSealEntrance: React.FC = () => {
           isOpening && !prefersReducedMotion ? { opacity: 0 } : { opacity: 1 }
         }
         transition={{
-          delay: prefersReducedMotion ? 0 : 0.44,
-          duration: prefersReducedMotion ? 0 : 0.84,
+          delay: prefersReducedMotion ? 0 : EXIT_DELAY_S,
+          duration: prefersReducedMotion ? 0 : EXIT_DURATION_S,
           ease: EXIT_EASE,
         }}
         className="pointer-events-none absolute inset-0 editorial-envelope-olive-backdrop"
       />
 
-      {/* Escenario Fotográfico Full-Bleed Cover 1920×1229 — Tiempo 2 (0.44s - 1.28s) */}
+      {/* Escenario Fotográfico Full-Bleed Cover 1920×1229 — Salida ágil (1.25s - 1.90s) */}
       <motion.div
         data-testid="envelope-body"
         initial={{ y: '0vh', opacity: 1 }}
@@ -113,8 +119,8 @@ export const WaxSealEntrance: React.FC = () => {
             : { y: '0vh', opacity: 1 }
         }
         transition={{
-          delay: prefersReducedMotion ? 0 : 0.44,
-          duration: prefersReducedMotion ? 0 : 0.84,
+          delay: prefersReducedMotion ? 0 : EXIT_DELAY_S,
+          duration: prefersReducedMotion ? 0 : EXIT_DURATION_S,
           ease: EXIT_EASE,
         }}
         onAnimationComplete={() => {
@@ -150,7 +156,7 @@ export const WaxSealEntrance: React.FC = () => {
           className="pointer-events-none absolute inset-0 z-10 editorial-envelope-desktop-tooth editorial-envelope-tooth-lower"
         />
 
-        {/* Capa 3 (z-20): Solapa superior + sello solidario con bisagra 3D (Tiempo 1: 0.03s - 0.81s) */}
+        {/* Capa 3 (z-20): Solapa superior 3D con sello adherido y bisagra (0.04s - 1.49s) */}
         <motion.div
           data-testid="envelope-flap-top"
           initial={{ rotateX: 0 }}
@@ -158,8 +164,8 @@ export const WaxSealEntrance: React.FC = () => {
             isOpening && !prefersReducedMotion ? { rotateX: 104 } : { rotateX: 0 }
           }
           transition={{
-            delay: prefersReducedMotion ? 0 : 0.03,
-            duration: prefersReducedMotion ? 0 : 0.78,
+            delay: prefersReducedMotion ? 0 : FLAP_DELAY_S,
+            duration: prefersReducedMotion ? 0 : FLAP_DURATION_S,
             ease: FLAP_EASE,
           }}
           className="pointer-events-none absolute inset-0 z-20 editorial-envelope-flap-hinge transform-gpu will-change-transform"
@@ -197,9 +203,9 @@ export const WaxSealEntrance: React.FC = () => {
               </div>
             )}
 
-            {/* Sello de lacre borgoña adherido a la solapa superior (gira solidariamente a opacity: 1) */}
+            {/* Sello de lacre borgoña adherido a la solapa superior (sube sólido a opacity: 1 al girar la solapa) */}
             <div
-              className={`absolute left-[49.96%] top-[54.52%] z-20 aspect-square w-[14.04%] -translate-x-1/2 -translate-y-1/2 ${
+              className={`absolute left-[49.96%] top-[54.52%] z-20 aspect-square w-[14.04%] -translate-x-1/2 -translate-y-1/2 backface-hidden ${
                 isOpening ? 'pointer-events-none' : 'pointer-events-auto'
               }`}
             >
@@ -211,10 +217,10 @@ export const WaxSealEntrance: React.FC = () => {
                   prefersReducedMotion || isOpening ? undefined : { scale: 1.03 }
                 }
                 whileTap={
-                  prefersReducedMotion || isOpening ? undefined : { scale: 0.97 }
+                  prefersReducedMotion || isOpening ? undefined : { scale: 0.96 }
                 }
-                aria-label="Abrir invitación de Montse y Gerardo"
-                className={`group relative flex h-full w-full cursor-pointer items-center justify-center rounded-full transform-gpu will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream disabled:cursor-default ${
+                aria-label="Abrir invitación de Montserrat y Gerardo"
+                className={`editorial-seal-button group relative z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-full backface-hidden transform-gpu will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream disabled:cursor-default ${
                   isOpening ? 'pointer-events-none' : 'pointer-events-auto'
                 }`}
               >
@@ -230,6 +236,14 @@ export const WaxSealEntrance: React.FC = () => {
                   draggable={false}
                   className="pointer-events-none h-full w-full object-contain select-none editorial-real-wax-seal-shadow"
                 />
+
+                {!isOpening && !prefersReducedMotion && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="wax-seal-sheen"
+                    className="editorial-seal-sheen z-20"
+                  />
+                )}
               </motion.button>
             </div>
           </div>

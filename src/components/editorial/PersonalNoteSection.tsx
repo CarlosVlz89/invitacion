@@ -49,7 +49,7 @@ export const PersonalNoteSection: React.FC = () => {
         </blockquote>
 
         <p className="mt-6 font-display italic text-lg sm:text-xl text-mocha editorial-letterpress tracking-normal">
-          — Montse &amp; Gerardo
+          — Montserrat &amp; Gerardo
         </p>
       </motion.div>
     </EditorialSurface>

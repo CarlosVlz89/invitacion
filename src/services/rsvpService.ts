@@ -322,7 +322,7 @@ export function buildOptimisticRsvpPreview(
     cancionSugerida: isConfirmed
       ? sanitizeText(input.cancionSugerida ?? '', 140)
       : '',
-    correo: sanitizeText(input.correo ?? '', 120),
+    correo: isConfirmed ? sanitizeText(input.correo ?? '', 120) : '',
     fechaRespuesta: nowIso,
   };
 
@@ -384,7 +384,10 @@ export async function submitRsvpResponse(
       input.estado === 'Confirmado'
         ? input.nombresAcompanantes.map((name) => sanitizeText(name, 100))
         : [],
-    correo: sanitizeText(input.correo ?? '', 120),
+    correo:
+      input.estado === 'Confirmado'
+        ? sanitizeText(input.correo ?? '', 120)
+        : '',
     restricciones:
       input.estado === 'Confirmado'
         ? sanitizeMultilineText(input.restricciones ?? '', 300)

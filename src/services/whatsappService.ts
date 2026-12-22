@@ -23,7 +23,7 @@ export function buildRsvpWhatsAppUrl(
 
   if (payload.estado === 'Declinado') {
     const lines: string[] = [
-      '¡Hola Montse y Gerardo! Lamentablemente no podremos acompañarlos en su boda:',
+      '¡Hola Montserrat y Gerardo! Lamentablemente no podremos acompañarlos en su boda:',
       `Invitado: ${guest.nombreMostrar}`,
       'Estatus: No podremos asistir',
       `Clave: ${guest.id_slug}`,
@@ -43,7 +43,7 @@ export function buildRsvpWhatsAppUrl(
   const cleanSong = sanitizeText(payload.cancionSugerida ?? '', 140);
 
   const lines: string[] = [
-    '¡Hola Montse y Gerardo! Confirmo con mucho gusto nuestra asistencia a su boda:',
+    '¡Hola Montserrat y Gerardo! Confirmo con mucho gusto nuestra asistencia a su boda:',
     `Invitado: ${guest.nombreMostrar}`,
     `Pases confirmados: ${payload.asistentesConfirmados} de ${guest.pasesAsignados}`,
     `Asistentes: ${attendeeNames}`,
@@ -70,8 +70,8 @@ export function buildParticipationWhatsAppUrl(guest: Guest): string {
 
   const message =
     cleanName.length > 0
-      ? `¡Hola Montse y Gerardo! Les escribe ${cleanName}. Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.`
-      : '¡Hola Montse y Gerardo! Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.';
+      ? `¡Hola Montserrat y Gerardo! Les escribe ${cleanName}. Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.`
+      : '¡Hola Montserrat y Gerardo! Recibimos con mucho cariño su participación de boda y les deseamos toda la felicidad del mundo en esta nueva etapa juntos.';
 
   return `${baseUrl}?text=${encodeURIComponent(message)}`;
 }
@@ -82,8 +82,8 @@ export function buildGuestHelpWhatsAppUrl(nombreSolicitante?: string): string {
 
   const message =
     cleanName.length > 0
-      ? `¡Hola Montse y Gerardo! Soy ${cleanName} y me encantaría recibir mi enlace personalizado para confirmar asistencia a su boda.`
-      : '¡Hola Montse y Gerardo! Me encantaría recibir mi enlace personalizado para confirmar asistencia a su boda.';
+      ? `¡Hola Montserrat y Gerardo! Soy ${cleanName} y me encantaría recibir mi enlace personalizado para confirmar asistencia a su boda.`
+      : '¡Hola Montserrat y Gerardo! Me encantaría recibir mi enlace personalizado para confirmar asistencia a su boda.';
 
   return `${baseUrl}?text=${encodeURIComponent(message)}`;
 }

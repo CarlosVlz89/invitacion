@@ -12,7 +12,7 @@ export const EditorialPhotoDivider: React.FC = () => {
 
   return (
     <section
-      aria-label="Retrato editorial de Montse y Gerardo"
+      aria-label="Retrato editorial de Montserrat y Gerardo"
       className="w-full border-y border-divider bg-cream-deep/40 overflow-hidden"
     >
       <figure className="w-full aspect-[4/3] md:aspect-auto md:h-[440px] lg:h-[520px] overflow-hidden">

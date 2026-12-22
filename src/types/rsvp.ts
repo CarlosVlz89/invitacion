@@ -17,7 +17,7 @@ export type RsvpResponseEstado = 'Confirmado' | 'Declinado';
 
 /**
  * Contrato 1:1 con la colección Cloud Firestore `invitados` (ID de documento = `id_slug`)
- * y el Google Sheet maestro de Montse & Gerardo.
+ * y el Google Sheet maestro de Montserrat & Gerardo.
  */
 export interface Guest {
   readonly id_slug: string;
@@ -210,17 +210,7 @@ export function createRsvpResponseSchema(pasesAsignados: number) {
       estado: z.enum(['Confirmado', 'Declinado']),
       asistentesConfirmados: z.number().int().min(0).max(safeMaxPases),
       nombresAcompanantes: z.array(z.string()).max(safeMaxPases),
-      correo: z
-        .string()
-        .optional()
-        .refine(
-          (val) => sanitizeText(val ?? '').length <= 120,
-          'El correo electrónico no puede exceder 120 caracteres.',
-        )
-        .refine(
-          validateOptionalEmail,
-          'Por favor ingresa un correo electrónico válido.',
-        ),
+      correo: z.string().optional(),
       restricciones: z
         .string()
         .optional()
@@ -286,6 +276,22 @@ export function createRsvpResponseSchema(pasesAsignados: number) {
           });
         }
       });
+
+      const cleanedEmail = sanitizeText(data.correo ?? '');
+      if (cleanedEmail.length > 120) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['correo'],
+          message: 'El correo electrónico no puede exceder 120 caracteres.',
+        });
+      } else if (!validateOptionalEmail(cleanedEmail)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['correo'],
+          message:
+            'Por favor ingresa un correo electrónico válido (ej. nombre@correo.com).',
+        });
+      }
     });
 }
 
@@ -304,17 +310,7 @@ export function createRsvpSchema(pasesAsignados: number) {
       estado: z.enum(['Confirmado', 'Declinado']),
       asistentesConfirmados: z.number().int().min(0).max(safeMaxPases),
       acompanantes: z.array(attendeeFormItemSchema),
-      correo: z
-        .string()
-        .optional()
-        .refine(
-          (val) => sanitizeText(val ?? '').length <= 120,
-          'El correo electrónico no puede exceder 120 caracteres.',
-        )
-        .refine(
-          validateOptionalEmail,
-          'Por favor ingresa un correo electrónico válido.',
-        ),
+      correo: z.string().optional(),
       restricciones: z
         .string()
         .optional()
@@ -364,6 +360,22 @@ export function createRsvpSchema(pasesAsignados: number) {
           });
         }
       });
+
+      const cleanedEmail = sanitizeText(data.correo ?? '');
+      if (cleanedEmail.length > 120) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['correo'],
+          message: 'El correo electrónico no puede exceder 120 caracteres.',
+        });
+      } else if (!validateOptionalEmail(cleanedEmail)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['correo'],
+          message:
+            'Por favor ingresa un correo electrónico válido (ej. nombre@correo.com).',
+        });
+      }
     });
 }
 

@@ -54,7 +54,7 @@ export const HeroSection: React.FC = () => {
         {/* Velos degradados suaves únicamente en bordes superior/inferior en móvil para contraste WCAG AA (>= 7:1) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none md:hidden absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#1A1311]/85 via-[#1A1311]/55 to-transparent"
+          className="pointer-events-none md:hidden absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-[#1A1311]/90 via-[#1A1311]/72 to-transparent"
         />
         <div
           aria-hidden="true"
@@ -70,11 +70,11 @@ export const HeroSection: React.FC = () => {
           duration: prefersReducedMotion ? 0 : 0.75,
           ease: EDITORIAL_EASE,
         }}
-        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-20 pb-10 md:px-12 lg:px-16 md:py-16 text-center"
+        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-28 pb-10 md:px-12 lg:px-16 md:pt-14 md:pb-8 text-center"
       >
         {/* 1. Sello Desktop y Frase de Apertura */}
-        <div className="flex flex-col items-center md:mb-6">
-          <div className="hidden md:flex mb-6">
+        <div className="flex flex-col items-center mt-2 md:mt-0 md:mb-4">
+          <div className="hidden md:flex mb-5">
             <img
               src={waxSealImg}
               alt=""
@@ -88,13 +88,13 @@ export const HeroSection: React.FC = () => {
           </div>
           <p
             data-testid="hero-welcome-quote"
-            className="font-display italic text-lg sm:text-[1.25rem] text-cream md:text-mocha tracking-normal leading-[1.6] max-w-md text-pretty drop-shadow-[0_1px_6px_rgba(20,14,12,0.55)] md:drop-shadow-none"
+            className="font-display italic text-[1.25rem] sm:text-[1.375rem] lg:text-[1.4375rem] text-cream md:text-mocha tracking-normal leading-relaxed max-w-[26rem] md:max-w-[29rem] text-pretty drop-shadow-[0_2px_10px_rgba(20,14,12,0.75)] md:drop-shadow-none"
           >
             {EVENT_DETAILS.protocol.welcomeQuote}
           </p>
           <span
             aria-hidden="true"
-            className="hidden md:block mt-6 w-px h-8 editorial-debossed-rule-y"
+            className="hidden md:block mt-4 w-px h-6 editorial-debossed-rule-y"
           />
         </div>
 
@@ -118,7 +118,7 @@ export const HeroSection: React.FC = () => {
           {/* Bloque de Fecha Blindado Estrictamente por Tier */}
           <div
             data-testid="hero-tier-date"
-            className="mt-5 md:mt-7 w-full max-w-sm border-y border-cream/40 md:border-divider py-3.5 px-2"
+            className="mt-5 md:mt-5 w-full max-w-sm border-y border-cream/40 md:border-divider py-3.5 px-2"
           >
             <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.2em] text-cream/95 md:text-olive md:editorial-letterpress font-sans font-semibold leading-snug">
               {dateEyebrow}
@@ -131,7 +131,7 @@ export const HeroSection: React.FC = () => {
           {/* Dedicatoria Personalizada al Invitado (sin conteo de pases en portada) */}
           <div
             data-testid="hero-guest-dedication"
-            className="mt-5 md:mt-7 max-w-md space-y-1"
+            className="mt-5 md:mt-5 max-w-md space-y-1"
           >
             <p className="font-sans text-[0.9375rem] sm:text-base text-cream/95 md:text-mocha tracking-normal leading-[1.6]">
               Con especial cariño para:
@@ -148,14 +148,14 @@ export const HeroSection: React.FC = () => {
                 ? '#dedicatoria'
                 : '#bendicion'
             }
-            className="mt-7 md:mt-10 group inline-flex flex-col items-center justify-center min-h-[44px] gap-2.5 text-cream/95 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
+            className="mt-7 md:mt-6 group inline-flex flex-col items-center justify-center min-h-[44px] gap-2 text-cream/95 md:text-mocha hover:text-cream md:hover:text-burgundy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream md:focus-visible:outline-burgundy rounded-sm"
           >
             <span className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.24em] font-sans font-medium">
               Deslizar
             </span>
             <span
               aria-hidden="true"
-              className="w-px h-8 bg-gradient-to-b from-cream/90 md:from-mocha/80 to-transparent group-hover:from-cream md:group-hover:from-burgundy transition-colors"
+              className="w-px h-7 md:h-6 bg-gradient-to-b from-cream/90 md:from-mocha/80 to-transparent group-hover:from-cream md:group-hover:from-burgundy transition-colors"
             />
           </a>
         </div>

@@ -3,7 +3,7 @@ import { Guest } from '../types/rsvp';
 
 const PASS_WIDTH = 1080;
 const PASS_HEIGHT = 1500;
-const PASS_FILENAME = 'Pase-Boda-Montse-y-Gerardo.png';
+const PASS_FILENAME = 'Pase-Boda-Montserrat-y-Gerardo.png';
 
 export interface DigitalPassOverrides {
   readonly asistentesConfirmados?: number;
@@ -206,12 +206,12 @@ export async function downloadWeddingDigitalPass(
   ctx.font = '500 34px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   drawTrackedText(ctx, 'M & G', centerX, sealY + 2, 3);
 
-  // 4. Nombres Montse & Gerardo en caligrafía
+  // 4. Nombres Montserrat & Gerardo en caligrafía
   ctx.fillStyle = '#2D231E';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.font = '400 108px "Pinyon Script", "Cormorant Garamond", cursive';
-  ctx.fillText('Montse & Gerardo', centerX, 404);
+  ctx.fillText('Montserrat & Gerardo', centerX, 404);
 
   // Filete vertical fino
   ctx.fillStyle = '#CBBFA9';

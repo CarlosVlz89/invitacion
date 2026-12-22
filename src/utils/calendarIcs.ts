@@ -2,7 +2,7 @@ import { EVENT_DETAILS } from '../config/eventDetails';
 import { TierType } from '../types/rsvp';
 
 const TIMEZONE_ID = 'America/Mexico_City';
-const CALENDAR_FILENAME = 'Boda-Montse-y-Gerardo.ics';
+const CALENDAR_FILENAME = 'Boda-Montserrat-y-Gerardo.ics';
 
 function escapeIcsText(value: string): string {
   return value
@@ -46,8 +46,8 @@ function buildVEventBlock(spec: CalendarEventSpec, dtStampUtc: string): string {
 
 /**
  * Construye el contenido RFC 5545 (.ics) respetando estrictamente el aislamiento Tier A vs Tier B.
- * - Tier A: 2 eventos (Viernes 16 Ceremonia civil e Icebreaker + Sábado 17 Boda Montse & Gerardo).
- * - Tier B: 1 único evento (Sábado 17 Boda Montse & Gerardo), cero menciones al Viernes 16.
+ * - Tier A: 2 eventos (Viernes 16 Ceremonia civil e Icebreaker + Sábado 17 Boda — Montserrat & Gerardo).
+ * - Tier B: 1 único evento (Sábado 17 Boda — Montserrat & Gerardo), cero menciones al Viernes 16.
  */
 export function buildWeddingCalendarIcs(tier: TierType): string {
   const dtStampUtc = formatUtcTimestamp(new Date());
@@ -58,7 +58,7 @@ export function buildWeddingCalendarIcs(tier: TierType): string {
   if (tier === 'A') {
     events.push({
       uid: 'boda-montse-gerardo-2027-civil@montseygerardo.mx',
-      summary: 'Ceremonia civil e Icebreaker — Montse & Gerardo',
+      summary: 'Ceremonia civil e Icebreaker — Montserrat & Gerardo',
       dtStartLocal: '20270716T180000',
       dtEndLocal: '20270716T220000',
       location: fullLocation,
@@ -68,7 +68,7 @@ export function buildWeddingCalendarIcs(tier: TierType): string {
 
   events.push({
     uid: 'boda-montse-gerardo-2027-sabado@montseygerardo.mx',
-    summary: 'Boda Montse & Gerardo',
+    summary: 'Boda — Montserrat & Gerardo',
     dtStartLocal: '20270717T133000',
     dtEndLocal: '20270717T235900',
     location: fullLocation,
@@ -91,10 +91,10 @@ export function buildWeddingCalendarIcs(tier: TierType): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Montse y Gerardo//Invitacion Boda 2027//ES',
+    'PRODID:-//Montserrat y Gerardo//Invitacion Boda 2027//ES',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Boda Montse & Gerardo',
+    'X-WR-CALNAME:Boda Montserrat & Gerardo',
     `X-WR-TIMEZONE:${TIMEZONE_ID}`,
     vtimezoneBlock,
     ...events.map((event) => buildVEventBlock(event, dtStampUtc)),

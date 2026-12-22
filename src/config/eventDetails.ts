@@ -1,5 +1,5 @@
 /**
- * CONFIGURACIÓN MAESTRA CENTRALIZADA DEL EVENTO — MONTSE & GERARDO (2027)
+ * CONFIGURACIÓN MAESTRA CENTRALIZADA DEL EVENTO — MONTSERRAT & GERARDO (2027)
  *
  * Única fuente editable de protocolo familiar, recinto único, itinerario,
  * doble código de vestimenta por Tier, política Solo Adultos, hospedaje
@@ -16,12 +16,24 @@ export interface ParentGroup {
   readonly members: readonly ProtocolPerson[];
 }
 
+export interface GodparentPair {
+  readonly id: string;
+  readonly roleLabel: string;
+  readonly names: string;
+}
+
+export interface GodparentsSectionConfig {
+  readonly title: string;
+  readonly introQuote: string;
+  readonly pairs: readonly GodparentPair[];
+}
+
 export interface ProtocolDetails {
   readonly blessingHeading: string;
   readonly welcomeQuote: string;
   readonly brideParents: ParentGroup;
   readonly groomParents: ParentGroup;
-  readonly godparents: readonly ProtocolPerson[];
+  readonly godparents: GodparentsSectionConfig;
 }
 
 export interface VenueMoment {
@@ -169,7 +181,7 @@ export interface EventDetailsConfig {
 }
 
 export const EVENT_DETAILS: EventDetailsConfig = {
-  coupleNames: 'Montse & Gerardo',
+  coupleNames: 'Montserrat & Gerardo',
   weddingYear: '2027',
   weddingTargetIso: '2027-07-17T14:00:00',
   protocol: {
@@ -194,7 +206,28 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         },
       ],
     },
-    godparents: [],
+    godparents: {
+      title: 'Nuestros padrinos',
+      introQuote:
+        'Quienes nos acompañan con su cariño y ejemplo en el camino del matrimonio.',
+      pairs: [
+        {
+          id: 'velacion',
+          roleLabel: 'Padrinos de velación',
+          names: 'Enrique Limas y Gabriela Hernández',
+        },
+        {
+          id: 'arras',
+          roleLabel: 'Padrinos de arras',
+          names: 'Esperanza Gutiérrez y Andrés Pompa',
+        },
+        {
+          id: 'lazo',
+          roleLabel: 'Padrinos de lazo',
+          names: 'Jonathan Limas y Laura Domínguez',
+        },
+      ],
+    },
   },
   venue: {
     name: 'Jardín Alma',
