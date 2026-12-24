@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
 import { EVENT_DETAILS, VenueMoment } from '../../config/eventDetails';
 import { getEditorialAsset } from '../../config/editorialAssets';
@@ -10,6 +10,9 @@ import {
 } from '../editorial/EditorialSurface';
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const SKETCH_REVEAL_EASE: [number, number, number, number] = [0.37, 0, 0.63, 1];
+const SKETCH_REVEAL_DURATION_S = 3.8;
+const SKETCH_SHARP_DELAY_S = 0.35;
 
 interface VenueMomentItemProps {
   moment: VenueMoment;
@@ -39,10 +42,14 @@ const VenueMomentItem: React.FC<VenueMomentItemProps> = ({
 export const VenueSection: React.FC = () => {
   const { guest } = useGuest();
   const prefersReducedMotion = useReducedMotion();
+  const sketchRef = useRef<HTMLElement>(null);
+  const isSketchInView = useInView(sketchRef, { once: true, amount: 0.2 });
   const [sketchFailed, setSketchFailed] = useState(false);
+  const [blurDone, setBlurDone] = useState(false);
 
   const chapelSketchAsset = getEditorialAsset('venueChapelSketch');
   const chapelSketchSrc = !sketchFailed ? chapelSketchAsset.resolvedSrc : null;
+  const isSketchVisible = Boolean(prefersReducedMotion) || isSketchInView;
   const { venue } = EVENT_DETAILS;
 
   return (
@@ -100,18 +107,14 @@ export const VenueSection: React.FC = () => {
 
         {/* Ilustración arquitectónica abierta fundida directamente sobre el papel algodón crema */}
         {chapelSketchSrc && (
-          <motion.figure
+          <figure
+            ref={sketchRef}
             data-testid="venue-chapel-sketch"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{
-              duration: prefersReducedMotion ? 0 : 0.8,
-              ease: EDITORIAL_EASE,
-            }}
-            className="mt-8 sm:mt-10 w-full max-w-[440px] sm:max-w-[540px] mx-auto editorial-venue-sketch"
+            data-sketch-revealed={isSketchVisible ? 'true' : 'false'}
+            className="relative mt-8 sm:mt-10 w-full max-w-[440px] sm:max-w-[540px] mx-auto"
           >
-            <img
+            {/* Capa nítida principal: emerge lentamente manteniendo mix-blend-mode: multiply sobre el papel */}
+            <motion.img
               src={chapelSketchSrc}
               alt={chapelSketchAsset.alt}
               width={chapelSketchAsset.recommendedDimensions.width}
@@ -119,9 +122,54 @@ export const VenueSection: React.FC = () => {
               loading="lazy"
               decoding="async"
               onError={() => setSketchFailed(true)}
-              className="w-full h-auto block select-none"
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 1.02 }
+              }
+              animate={
+                isSketchVisible
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 1.02 }
+              }
+              transition={{
+                duration: prefersReducedMotion ? 0 : SKETCH_REVEAL_DURATION_S,
+                delay: prefersReducedMotion ? 0 : SKETCH_SHARP_DELAY_S,
+                ease: SKETCH_REVEAL_EASE,
+              }}
+              className="w-full h-auto block select-none editorial-venue-sketch-layer transform-gpu will-change-transform"
             />
-          </motion.figure>
+
+            {/* Capa difuminada estática GPU: barrido de bruma en crossfade sin doble oscurecimiento */}
+            {!prefersReducedMotion && !blurDone && (
+              <motion.img
+                src={chapelSketchSrc}
+                alt=""
+                aria-hidden="true"
+                data-testid="venue-chapel-blur-layer"
+                width={chapelSketchAsset.recommendedDimensions.width}
+                height={chapelSketchAsset.recommendedDimensions.height}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                initial={{ opacity: 0 }}
+                animate={
+                  isSketchVisible ? { opacity: [0, 0.55, 0] } : { opacity: 0 }
+                }
+                transition={{
+                  duration: SKETCH_REVEAL_DURATION_S,
+                  times: [0, 0.32, 1],
+                  ease: SKETCH_REVEAL_EASE,
+                }}
+                onAnimationComplete={() => {
+                  if (isSketchVisible) {
+                    setBlurDone(true);
+                  }
+                }}
+                className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain editorial-venue-sketch-layer editorial-venue-sketch-blur will-change-[opacity]"
+              />
+            )}
+          </figure>
         )}
 
         {/* Recinto Único Consolidado: Jardín Alma (composición abierta sin cajas) */}

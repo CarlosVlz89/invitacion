@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { useGuest } from '../../context/GuestContext';
 import { EVENT_DETAILS } from '../../config/eventDetails';
 import { useCountdown } from '../../hooks/useCountdown';
@@ -18,6 +18,8 @@ interface CountdownUnit {
 export const CountdownBand: React.FC = () => {
   const { guest } = useGuest();
   const prefersReducedMotion = useReducedMotion();
+  const bandRef = useRef<HTMLDivElement>(null);
+  const isBandInView = useInView(bandRef, { once: true, amount: 0.2 });
   const { days, hours, minutes, seconds } = useCountdown(WEDDING_TARGET_ISO);
 
   const units: readonly CountdownUnit[] = [
@@ -43,9 +45,10 @@ export const CountdownBand: React.FC = () => {
       contentClassName="w-full max-w-3xl mx-auto flex flex-col items-center text-center"
     >
       <motion.div
+        ref={bandRef}
         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{
           duration: prefersReducedMotion ? 0 : 0.7,
           ease: EDITORIAL_EASE,
@@ -100,7 +103,7 @@ export const CountdownBand: React.FC = () => {
 
         {/* Retrato editorial 4:5 con filete fino en oro viejo y revelado uniforme al scroll */}
         <div className="relative mt-11 sm:mt-14 w-full flex flex-col items-center">
-          <ScratchCameo />
+          <ScratchCameo shouldReveal={isBandInView} />
         </div>
       </motion.div>
     </EditorialSurface>

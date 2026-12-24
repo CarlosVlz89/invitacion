@@ -225,7 +225,7 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         {
           id: 'velacion',
           roleLabel: 'Padrinos de velación',
-          names: 'Enrique Limas y Gabriela Hernández',
+          names: 'Gabriela Hernández y Enrique Limas',
         },
         {
           id: 'arras',
@@ -235,7 +235,7 @@ export const EVENT_DETAILS: EventDetailsConfig = {
         {
           id: 'lazo',
           roleLabel: 'Padrinos de lazo',
-          names: 'Jonathan Limas y Laura Domínguez',
+          names: 'Laura Domínguez y Jonathan Limas',
         },
       ],
     },

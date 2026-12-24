@@ -66,7 +66,18 @@ export const ClosingLetterSection: React.FC = () => {
             {closingLetter.signOff}
           </p>
           <p className="mt-2 font-script text-[2rem] sm:text-[2.5rem] text-burgundy editorial-letterpress-on-light font-normal leading-[1.2]">
-            {closingLetter.signature}
+            {closingLetter.signature.split(/(&)/).map((part, index) =>
+              part === '&' ? (
+                <span
+                  key={index}
+                  className="font-serif italic font-normal text-[0.78em] leading-none mx-[0.12em]"
+                >
+                  &amp;
+                </span>
+              ) : (
+                <React.Fragment key={index}>{part}</React.Fragment>
+              ),
+            )}
           </p>
         </div>
       </motion.div>

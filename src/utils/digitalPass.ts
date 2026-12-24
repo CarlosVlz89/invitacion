@@ -206,12 +206,41 @@ export async function downloadWeddingDigitalPass(
   ctx.font = '500 34px "Cormorant Garamond", "Playfair Display", Georgia, serif';
   drawTrackedText(ctx, 'M & G', centerX, sealY + 2, 3);
 
-  // 4. Nombres Montserrat & Gerardo en caligrafía
+  // 4. Nombres Montserrat & Gerardo en caligrafía (ampersand en Cormorant Garamond cursiva)
+  const scriptFont = '400 108px "Pinyon Script", "Cormorant Garamond", cursive';
+  const ampersandFont =
+    'italic 400 84px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+  const leftName = 'Montserrat ';
+  const ampersand = '&';
+  const rightName = ' Gerardo';
+  const ampersandMarginX = 10;
+
   ctx.fillStyle = '#2D231E';
-  ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '400 108px "Pinyon Script", "Cormorant Garamond", cursive';
-  ctx.fillText('Montserrat & Gerardo', centerX, 404);
+
+  ctx.font = scriptFont;
+  const leftWidth = ctx.measureText(leftName).width;
+  const rightWidth = ctx.measureText(rightName).width;
+
+  ctx.font = ampersandFont;
+  const ampersandWidth = ctx.measureText(ampersand).width;
+
+  const totalCoupleWidth =
+    leftWidth + ampersandMarginX + ampersandWidth + ampersandMarginX + rightWidth;
+  let coupleCursorX = centerX - totalCoupleWidth / 2;
+
+  ctx.textAlign = 'left';
+  ctx.font = scriptFont;
+  ctx.fillText(leftName, coupleCursorX, 404);
+  coupleCursorX += leftWidth + ampersandMarginX;
+
+  ctx.font = ampersandFont;
+  ctx.fillText(ampersand, coupleCursorX, 404);
+  coupleCursorX += ampersandWidth + ampersandMarginX;
+
+  ctx.font = scriptFont;
+  ctx.fillText(rightName, coupleCursorX, 404);
+  ctx.textAlign = 'center';
 
   // Filete vertical fino
   ctx.fillStyle = '#CBBFA9';

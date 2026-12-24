@@ -10,9 +10,13 @@ import { MonogramMG } from './MonogramMG';
 
 const RACK_FOCUS_EASE: [number, number, number, number] = [0.37, 0, 0.63, 1];
 const RACK_FOCUS_DURATION_S = 4.5;
-const AUTO_FOCUS_DELAY_MS = 800;
+const AUTO_FOCUS_DELAY_MS = 150;
 
-export const ScratchCameo: React.FC = () => {
+export interface ScratchCameoProps {
+  readonly shouldReveal?: boolean;
+}
+
+export const ScratchCameo: React.FC<ScratchCameoProps> = ({ shouldReveal }) => {
   const containerRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [photoFailed, setPhotoFailed] = useState<boolean>(false);
@@ -22,7 +26,8 @@ export const ScratchCameo: React.FC = () => {
 
   const cameoAsset = getEditorialAsset('coupleCameoPhoto');
   const cameoSrc = !photoFailed ? cameoAsset.resolvedSrc : null;
-  const isInView = useInView(containerRef, { amount: 0.7 });
+  const isSelfInView = useInView(containerRef, { once: true, amount: 0.15 });
+  const isRevealTriggered = shouldReveal ?? isSelfInView;
 
   // Sincronización defensiva si prefers-reduced-motion cambia a activo
   useEffect(() => {
@@ -31,9 +36,9 @@ export const ScratchCameo: React.FC = () => {
     }
   }, [prefersReducedMotion]);
 
-  // Enfoque analógico automático tras 0.8 s con >= 70% de la fotografía en viewport
+  // Enfoque analógico automático tras 0.15 s desde que entra la Cuenta Regresiva
   useEffect(() => {
-    if (isFocused || prefersReducedMotion || !isInView || !cameoSrc) {
+    if (isFocused || prefersReducedMotion || !isRevealTriggered || !cameoSrc) {
       return;
     }
 
@@ -44,7 +49,7 @@ export const ScratchCameo: React.FC = () => {
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [cameoSrc, isFocused, isInView, prefersReducedMotion]);
+  }, [cameoSrc, isFocused, isRevealTriggered, prefersReducedMotion]);
 
   const effectiveFocused = isFocused || Boolean(prefersReducedMotion);
 
@@ -115,7 +120,11 @@ export const ScratchCameo: React.FC = () => {
           <div className="w-full h-full editorial-cameo-placeholder flex flex-col items-center justify-center px-6 py-8 text-espresso select-none">
             <MonogramMG className="w-20 h-20 text-burgundy mb-3" decorative />
             <span className="block font-script text-4xl text-espresso leading-none">
-              Montserrat &amp; Gerardo
+              Montserrat{' '}
+              <span className="font-serif italic font-normal text-[0.78em] leading-none mx-[0.12em]">
+                &amp;
+              </span>{' '}
+              Gerardo
             </span>
             <span className="block text-xs uppercase tracking-[0.2em] text-mocha font-sans pt-2">
               17 · 07 · 2027

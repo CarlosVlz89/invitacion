@@ -108,7 +108,7 @@ export const HeroSection: React.FC = () => {
             <span className="block">Montserrat</span>{' '}
             <span
               aria-hidden="true"
-              className="block font-script text-cream/95 md:text-burgundy text-[2.25rem] sm:text-[2.75rem] lg:text-[3.25rem] leading-none my-1"
+              className="block font-serif italic font-normal text-cream/95 md:text-burgundy text-[2.125rem] sm:text-[2.5rem] lg:text-[2.875rem] leading-[0.95] my-1"
             >
               &amp;
             </span>{' '}

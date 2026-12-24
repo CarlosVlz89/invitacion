@@ -103,7 +103,11 @@ const EditorialExperience: React.FC = () => {
             className="w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] mb-3 object-contain select-none pointer-events-none editorial-wax-seal-on-dark"
           />
           <p className="font-script text-[2.75rem] sm:text-5xl text-cream leading-none">
-            Montserrat &amp; Gerardo
+            Montserrat{' '}
+            <span className="font-serif italic font-normal text-[0.78em] leading-none mx-[0.12em]">
+              &amp;
+            </span>{' '}
+            Gerardo
           </p>
           <p className="mt-3.5 text-sm sm:text-[0.9375rem] uppercase tracking-[0.2em] text-cream/92 font-sans font-medium">
             {footerDateLabel}

@@ -596,7 +596,8 @@
   }
 
   /* Ilustración arquitectónica de la capilla fundida orgánicamente sobre papel algodón crema (#F2ECE1) */
-  .editorial-venue-sketch {
+  .editorial-venue-sketch,
+  .editorial-venue-sketch-layer {
     mix-blend-mode: multiply;
     -webkit-mask-image:
       linear-gradient(
@@ -630,6 +631,51 @@
         transparent 100%
       );
     mask-composite: intersect;
+  }
+
+  /* Capa difuminada estática GPU para revelación contemplativa de la capilla (0 KB extra, sin animar blur) */
+  .editorial-venue-sketch-blur {
+    filter: blur(8px);
+    transform: scale(1.04) translateZ(0);
+    -webkit-mask-image:
+      linear-gradient(
+        to right,
+        transparent 0%,
+        #000 5%,
+        #000 95%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 5%,
+        #000 95%,
+        transparent 100%
+      );
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(
+        to right,
+        transparent 0%,
+        #000 5%,
+        #000 95%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 5%,
+        #000 95%,
+        transparent 100%
+      );
+    mask-composite: intersect;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-venue-sketch-blur {
+      display: none;
+      filter: none;
+    }
   }
 
   /* Sombra profunda suave para el retrato abierto sobre Deep Burgundy (#4F141C) */
@@ -817,10 +863,16 @@
       display: none;
     }
 
-    .editorial-venue-sketch {
+    .editorial-venue-sketch,
+    .editorial-venue-sketch-layer {
       mix-blend-mode: normal;
       -webkit-mask-image: none;
       mask-image: none;
+    }
+
+    .editorial-venue-sketch-blur {
+      display: none;
+      filter: none;
     }
 
     .editorial-action-link-text {
