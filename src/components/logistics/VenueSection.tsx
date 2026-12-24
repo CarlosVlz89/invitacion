@@ -39,10 +39,10 @@ const VenueMomentItem: React.FC<VenueMomentItemProps> = ({
 export const VenueSection: React.FC = () => {
   const { guest } = useGuest();
   const prefersReducedMotion = useReducedMotion();
-  const [engravingFailed, setEngravingFailed] = useState(false);
+  const [sketchFailed, setSketchFailed] = useState(false);
 
-  const engravingAsset = getEditorialAsset('venueEngraving');
-  const engravingSrc = !engravingFailed ? engravingAsset.resolvedSrc : null;
+  const chapelSketchAsset = getEditorialAsset('venueChapelSketch');
+  const chapelSketchSrc = !sketchFailed ? chapelSketchAsset.resolvedSrc : null;
   const { venue } = EVENT_DETAILS;
 
   return (
@@ -52,72 +52,89 @@ export const VenueSection: React.FC = () => {
       sideDecoration={<BlindEmbossMargins />}
       id="ubicacion"
       className="w-full py-20 md:py-28 px-4 sm:px-6 scroll-mt-16"
-      contentClassName="w-full max-w-3xl mx-auto"
+      contentClassName="editorial-blend-passthrough w-full max-w-3xl mx-auto"
     >
-      <motion.div
-        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{
-          duration: prefersReducedMotion ? 0 : 0.7,
-          ease: EDITORIAL_EASE,
-        }}
-        className="flex flex-col items-center text-center"
-      >
-        <EditorialRomanNumeral numeral="I" surface="light" className="mb-2.5" />
-
-        {/* Detalle botánico minimalista: rama de olivo monolinea en verde oliva */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 96 26"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-24 h-6 mb-2.5 text-olive-deep/45 select-none pointer-events-none"
+      <div className="flex flex-col items-center text-center">
+        <motion.div
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.7,
+            ease: EDITORIAL_EASE,
+          }}
+          className="relative z-10 flex flex-col items-center text-center"
         >
-          <path d="M8 18 C 28 11, 68 11, 88 18" />
-          <path d="M25 14 C 22 7, 29 5, 33 12" />
-          <path d="M35 13 C 33 20, 40 22, 43 13" />
-          <path d="M48 12 C 45 5, 51 5, 48 12" />
-          <path d="M61 13 C 58 22, 65 20, 63 13" />
-          <path d="M71 14 C 67 5, 74 7, 71 14" />
-        </svg>
+          <EditorialRomanNumeral numeral="I" surface="light" className="mb-2.5" />
 
-        <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
-          Dónde y Cuándo
-        </p>
-        <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-olive-deep editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
-          Ubicación
-        </h2>
-        <div
-          aria-hidden="true"
-          className="mt-5 w-px h-9 bg-olive-deep/35 mx-auto"
-        />
+          {/* Detalle botánico minimalista: rama de olivo monolinea en verde oliva */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-24 h-6 mb-2.5 text-olive-deep/45 select-none pointer-events-none"
+          >
+            <path d="M8 18 C 28 11, 68 11, 88 18" />
+            <path d="M25 14 C 22 7, 29 5, 33 12" />
+            <path d="M35 13 C 33 20, 40 22, 43 13" />
+            <path d="M48 12 C 45 5, 51 5, 48 12" />
+            <path d="M61 13 C 58 22, 65 20, 63 13" />
+            <path d="M71 14 C 67 5, 74 7, 71 14" />
+          </svg>
 
-        {/* Grabado arquitectónico raster real: se omite limpiamente cuando el archivo no existe */}
-        {engravingSrc && (
-          <figure className="mt-10 w-full max-w-lg aspect-[4/3] border-y border-olive-deep/25 py-2.5">
-            <div className="w-full h-full overflow-hidden">
-              <img
-                src={engravingSrc}
-                alt={engravingAsset.alt}
-                width={engravingAsset.recommendedDimensions.width}
-                height={engravingAsset.recommendedDimensions.height}
-                loading="lazy"
-                decoding="async"
-                onError={() => setEngravingFailed(true)}
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-          </figure>
+          <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive-deep editorial-letterpress font-sans font-semibold">
+            Dónde y Cuándo
+          </p>
+          <h2 className="mt-3 font-script text-[3.25rem] sm:text-[3.75rem] md:text-[4.125rem] text-olive-deep editorial-letterpress-on-light font-normal leading-[1.12] text-balance">
+            Ubicación
+          </h2>
+          <div
+            aria-hidden="true"
+            className="mt-5 w-px h-9 bg-olive-deep/35 mx-auto"
+          />
+        </motion.div>
+
+        {/* Ilustración arquitectónica abierta fundida directamente sobre el papel algodón crema */}
+        {chapelSketchSrc && (
+          <motion.figure
+            data-testid="venue-chapel-sketch"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.8,
+              ease: EDITORIAL_EASE,
+            }}
+            className="mt-8 sm:mt-10 w-full max-w-[440px] sm:max-w-[540px] mx-auto editorial-venue-sketch"
+          >
+            <img
+              src={chapelSketchSrc}
+              alt={chapelSketchAsset.alt}
+              width={chapelSketchAsset.recommendedDimensions.width}
+              height={chapelSketchAsset.recommendedDimensions.height}
+              loading="lazy"
+              decoding="async"
+              onError={() => setSketchFailed(true)}
+              className="w-full h-auto block select-none"
+            />
+          </motion.figure>
         )}
 
         {/* Recinto Único Consolidado: Jardín Alma (composición abierta sin cajas) */}
-        <article
+        <motion.article
           data-testid="main-venue-card"
-          className="mt-10 w-full border-y border-olive-deep/20"
+          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.75,
+            ease: EDITORIAL_EASE,
+          }}
+          className="relative z-10 mt-8 sm:mt-10 w-full border-y border-olive-deep/20"
         >
           <div className="py-10 md:py-12 px-4 sm:px-8 flex flex-col items-center text-center">
             <p className="text-xs sm:text-[0.8125rem] uppercase tracking-[0.22em] text-olive editorial-letterpress font-sans font-semibold">
@@ -172,8 +189,8 @@ export const VenueSection: React.FC = () => {
               />
             </div>
           )}
-        </article>
-      </motion.div>
+        </motion.article>
+      </div>
     </EditorialSurface>
   );
 };

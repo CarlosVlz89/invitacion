@@ -10,6 +10,7 @@ export type EditorialAssetKey =
   | 'heroFrameOrnament'
   | 'countdownReliefBg'
   | 'coupleCameoPhoto'
+  | 'venueChapelSketch'
   | 'venueEngraving'
   | 'itineraryCurtains'
   | 'dressCodeSketch'
@@ -209,6 +210,19 @@ export const EDITORIAL_ASSETS: Readonly<Record<EditorialAssetKey, EditorialAsset
     aspectRatio: '3 / 4',
     recommendedDimensions: { width: 720, height: 960 },
     targetMaxSizeKb: 130,
+    hasFallback: true,
+    loadingPriority: 'lazy',
+    phase: 1,
+  },
+  venueChapelSketch: {
+    key: 'venueChapelSketch',
+    path: 'src/assets/images/venue-chapel-sketch.webp',
+    resolvedSrc: resolveBundledAsset('venue-chapel-sketch'),
+    alt: 'Ilustración arquitectónica de la capilla de piedra rodeada de palmeras y flores',
+    isDecorative: false,
+    aspectRatio: '3 / 2',
+    recommendedDimensions: { width: 1080, height: 720 },
+    targetMaxSizeKb: 140,
     hasFallback: true,
     loadingPriority: 'lazy',
     phase: 1,

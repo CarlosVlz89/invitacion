@@ -17,6 +17,7 @@ import { DressCodeSection } from './components/dresscode/DressCodeSection';
 import { LodgingSection } from './components/logistics/LodgingSection';
 import { GiftsSection } from './components/gifts/GiftsSection';
 import { RsvpSection } from './components/rsvp/RsvpSection';
+import { ClosingLetterSection } from './components/editorial/ClosingLetterSection';
 import { GuestLookupModal } from './components/rsvp/GuestLookupModal';
 
 const EditorialExperience: React.FC = () => {
@@ -78,6 +79,7 @@ const EditorialExperience: React.FC = () => {
         <LodgingSection />
         <GiftsSection />
         <RsvpSection onOpenLookup={() => setIsLookupModalOpen(true)} />
+        <ClosingLetterSection />
       </main>
 
       {/* Footer Editorial en Deep Burgundy (#4F141C) */}

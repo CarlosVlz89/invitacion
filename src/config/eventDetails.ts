@@ -143,6 +143,16 @@ export interface RsvpConfig {
   readonly deadlineNote: string;
 }
 
+export interface ClosingLetterConfig {
+  readonly heading: string;
+  readonly openingParagraphs: readonly string[];
+  readonly tierAMiddleParagraph: string;
+  readonly tierBMiddleParagraph: string;
+  readonly closingParagraph: string;
+  readonly signOff: string;
+  readonly signature: string;
+}
+
 export interface EventDetailsConfig {
   readonly coupleNames: string;
   readonly weddingYear: string;
@@ -174,6 +184,7 @@ export interface EventDetailsConfig {
     readonly bankTransfer: BankTransferDetails;
   };
   readonly rsvp: RsvpConfig;
+  readonly closingLetter: ClosingLetterConfig;
   readonly whatsapp: {
     readonly contactPhone: string;
     readonly displayPhone: string;
@@ -430,6 +441,21 @@ export const EVENT_DETAILS: EventDetailsConfig = {
   rsvp: {
     deadlineDateLabel: '1 de julio, 2027',
     deadlineNote: 'Confirmar antes del 1 de julio, 2027',
+  },
+  closingLetter: {
+    heading: 'Con amor, los novios',
+    openingParagraphs: [
+      'La vida nos ha regalado la fortuna de encontrarnos, de crecer juntos y de construir una historia que hoy estamos listos para continuar como matrimonio.',
+      'Cada uno de ustedes ocupa un lugar especial en nuestras vidas y, por eso, no podríamos imaginar este momento sin su compañía.',
+    ],
+    tierAMiddleParagraph:
+      'Deseamos que este fin de semana esté lleno de abrazos, risas, amor y recuerdos que podamos guardar para siempre.',
+    tierBMiddleParagraph:
+      'Deseamos que nuestra celebración esté llena de abrazos, risas, amor y recuerdos que podamos guardar para siempre.',
+    closingParagraph:
+      'Gracias por ser parte de nuestra historia y por acompañarnos en el comienzo de nuestro para siempre.',
+    signOff: 'Con todo nuestro cariño,',
+    signature: 'Montserrat & Gerardo',
   },
   whatsapp: {
     contactPhone: '525525764101',

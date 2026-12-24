@@ -70,10 +70,10 @@ export const HeroSection: React.FC = () => {
           duration: prefersReducedMotion ? 0 : 0.75,
           ease: EDITORIAL_EASE,
         }}
-        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-28 pb-10 md:px-12 lg:px-16 md:pt-14 md:pb-8 text-center"
+        className="relative z-10 min-h-[100dvh] md:bg-cream md:editorial-cotton-paper md:border-l md:border-divider flex flex-col items-center justify-between md:justify-center px-6 pt-[5.5rem] pb-[4.5rem] md:px-12 lg:px-16 md:pt-14 md:pb-8 text-center"
       >
         {/* 1. Sello Desktop y Frase de Apertura */}
-        <div className="flex flex-col items-center mt-2 md:mt-0 md:mb-4">
+        <div className="flex flex-col items-center mt-1 mb-7 md:mt-0 md:mb-6">
           <div className="hidden md:flex mb-5">
             <img
               src={waxSealImg}
